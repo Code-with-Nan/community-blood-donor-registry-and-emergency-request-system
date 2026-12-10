@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon %}
+{% block title %}People — Registry desk{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% block content %}
+<section class="desk-head desk-head--slim">
+  <div class="shell">
+    <div class="desk-head__top">
+      <div>
+        <p class="eyebrow eyebrow--light">Registry desk</p>
+        <h1 class="display display--small">People</h1>
+        <p class="desk-head__lead">{{ count_map.get('donor', 0) }} donors · {{ count_map.get('requester', 0) }} requesters · {{ count_map.get('admin', 0) }} desk accounts. Pausing an account stops sign-in and matching; it does not delete history.</p>
+      </div>
+      <div class="desk-head__meta">
+        <p class="desk-date">{{ today|dateonly }}</p>
+        <p>Admin accounts can’t be paused here.</p>
+      </div>
+    </div>
+    {% include "partials/admin_nav.html" %}
+  </div>
+</section>
+
+<div class="shell admin-shell">
+  <form class="filter-bar" method="get" action="{{ url_for('admin.users') }}" role="search">
+    <div class="filter-bar__field filter-bar__field--grow">
+      <label for="q">Search</label>
+      <input type="search" id="q" name="q" value="{{ q }}" placeholder="Name or email">
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-role">Role</label>
+      <select id="f-role" name="role">
+        <option value="">All roles</option>
+        <option value="donor" {% if role == 'donor' %}selected{% endif %}>Donor</option>
+        <option value="requester" {% if role == 'requester' %}selected{% endif %}>Requester</option>
+        <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-state">State</label>
+      <select id="f-state" name="state">
+        <option value="">All</option>
+        <option value="active" {% if state == 'active' %}selected{% endif %}>Active</option>
+        <option value="paused" {% if state == 'paused' %}selected{% endif %}>Paused</option>
+      </select>
+    </div>
+    <div class="filter-bar__actions">
+      <button class="btn btn--dark btn--small" type="submit">Apply</button>
+      <a class="text-link text-link--quiet text-link--small" href="{{ url_for('admin.users') }}">Reset</a>
+    </div>
+  </form>
+
+  <section class="panel panel--table">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Person</th>
+            <th scope="col">Role</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Joined</th>
+            <th scope="col">Last sign-in</th>
+            <th scope="col">State</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td data-label="Person">
+                <span class="table-person"><span class="avatar avatar--sm">{{ u.name|initial }}</span><span><a class="table-link" href="mailto:{{ u.email }}">{{ u.name }}</a><span class="table-sub">{{ u.email }}</span></span></span>
+              </td>
+              <td data-label="Role">
+                <span class="role-tag role-tag--{{ u.role }}">{{ u.role }}</span>
+                {% if u.role == 'donor' %}
+                  <span class="table-sub">{{ u.blood_group }} · {{ u.city }}</span>
+                {% endif %}
+              </td>
+              <td data-label="Phone"><a class="table-link" href="tel:{{ u.phone }}">{{ u.phone|phone_display }}</a></td>
+              <td data-label="Joined">{{ u.created_at|short_date }}</td>
+              <td data-label="Last sign-in" class="muted">{{ u.last_login_at|time_ago if u.last_login_at else 'Never' }}</td>
+              <td data-label="State">
+                {% if not u.is_active %}<span class="read-flag read-flag--bad">Paused</span>
+                {% else %}<span class="read-flag">Active</span>{% endif %}
+              </td>
+              <td class="table-actions">
+                {% if u.id == current_user.id %}
+                  <span class="muted">You</span>
+                {% elif u.role == 'admin' %}
+                  <span class="muted">Protected</span>
+                {% else %}
+                  <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}"
+                        data-confirm="{{ 'Pause this account? They will be signed out at their next request and cannot be matched.' if u.is_active else 'Restore this account? They will be able to sign in again.' }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn--tiny {{ 'btn--ghost' if u.is_active else 'btn--dark' }}" type="submit">{{ 'Pause' if u.is_active else 'Restore' }}</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7"><p class="table-empty">No people match this search.</p></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="admin-footnote">{{ icon('info') }} Nothing is hard-deleted from the registry. Pausing keeps donation and audit history intact, which matters if a request is questioned later.</p>
+</div>
+{% endblock %}

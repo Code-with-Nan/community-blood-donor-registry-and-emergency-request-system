@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" role="img" aria-labelledby="netTitle netDesc">
+  <title id="netTitle">Six cities connected by a shared donor registry</title>
+  <desc id="netDesc">An abstract map of Bengaluru, Mysuru, Hyderabad, Chennai, Mumbai and Delhi linked by thin lines, with one highlighted node.</desc>
+  <rect width="960" height="700" fill="#F6F2EA"/>
+  <g fill="none" stroke="#D8D0BF" stroke-width="1">
+    <path d="M0 120c120-50 240 30 360 0s250-70 360-30 180 10 240-10"/>
+    <path d="M0 260c150 40 260-40 390-10s280 80 410 30 130-30 160-10"/>
+    <path d="M0 410c130-30 220 40 340 20s300-60 430-20 150 30 190 10"/>
+    <path d="M0 560c140 30 250-30 370-10s260 60 380 30 160-40 210-30"/>
+    <path d="M120 0c40 130-20 230 10 340s60 240 20 360"/>
+    <path d="M390 0c-30 150 40 220 10 350s-50 230-20 350"/>
+    <path d="M680 0c40 140-10 240 20 350s40 230 10 350"/>
+    <path d="M860 0c-30 150 20 260-10 370s-30 220 0 330"/>
+  </g>
+  <g stroke="#B7AC97" stroke-width="1.2" stroke-dasharray="3 7">
+    <path d="M180 545 396 415 585 455 715 250 780 153"/>
+    <path d="M396 415 585 455 715 250"/>
+    <path d="M585 455 780 153"/>
+    <path d="M180 545 396 415 610 160 780 153"/>
+  </g>
+  <g font-family="Georgia, serif" fill="#0B1F3A">
+    <g>
+      <circle cx="180" cy="545" r="7" fill="#0B1F3A"/>
+      <text x="196" y="551" font-size="19">Mysuru</text>
+      <text x="196" y="573" font-family="Arial, sans-serif" font-size="12" fill="#6E6E63" letter-spacing="1.2">12.30 N · 76.64 E</text>
+    </g>
+    <g>
+      <circle cx="396" cy="415" r="9" fill="#C1121F"/>
+      <text x="414" y="421" font-size="22">Bengaluru</text>
+      <text x="414" y="443" font-family="Arial, sans-serif" font-size="12" fill="#6E6E63" letter-spacing="1.2">THE REGISTRY DESK</text>
+    </g>
+    <g>
+      <circle cx="585" cy="455" r="6" fill="#0B1F3A"/>
+      <text x="601" y="461" font-size="18">Chennai</text>
+    </g>
+    <g>
+      <circle cx="715" cy="250" r="6" fill="#0B1F3A"/>
+      <text x="731" y="256" font-size="18">Hyderabad</text>
+    </g>
+    <g>
+      <circle cx="610" cy="160" r="6" fill="#0B1F3A"/>
+      <text x="626" y="166" font-size="18">Mumbai</text>
+    </g>
+    <g>
+      <circle cx="780" cy="153" r="6" fill="#0B1F3A"/>
+      <text x="796" y="159" font-size="18">Delhi</text>
+    </g>
+  </g>
+  <g fill="#0B1F3A" font-family="Arial, sans-serif" font-size="11" letter-spacing="2">
+    <text x="40" y="60">RAKT SETU / REGISTRY MAP</text>
+    <text x="800" y="650" text-anchor="end" fill="#6E6E63">SIX CITIES · ONE LIST</text>
+  </g>
+  <path d="M40 650h120" stroke="#C1121F" stroke-width="3"/>
+</svg>

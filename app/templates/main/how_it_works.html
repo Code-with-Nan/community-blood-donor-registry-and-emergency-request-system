@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon %}
+{% block title %}How it works — Rakt Setu{% endblock %}
+{% block body_class %}page-how{% endblock %}
+{% block content %}
+<section class="page-head page-head--community">
+  <div class="shell page-head__inner page-head--split">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> The mechanics</p>
+      <h1 class="display">A short list, checked by hand.</h1>
+      <p class="page-head__lead">The system is not magic. It is a verified list, a 90-day rule, a distance calculation and a person on the desk who picks up the phone.</p>
+    </div>
+    <p class="page-head__marginalia">“The nearest match is often a neighbour” is not a slogan. It is what the coordinates say.</p>
+  </div>
+</section>
+
+<section class="section section--paper-deep">
+  <div class="shell how-grid">
+    <div class="how-col">
+      <p class="eyebrow">If you need blood</p>
+      <h2 class="headline headline--sm">From hospital form to donor visit.</h2>
+      <ol class="how-steps">
+        <li>
+          <span class="how-steps__number">01</span>
+          <div><h3>Post the facts</h3><p>Group, units, hospital, city, urgency and a number that answers. No payment is requested anywhere on this site.</p></div>
+        </li>
+        <li>
+          <span class="how-steps__number">02</span>
+          <div><h3>The desk verifies</h3><p>We check the hospital and the number. Pending requests are not shown to donors. If something is unclear, we call you.</p></div>
+        </li>
+        <li>
+          <span class="how-steps__number">03</span>
+          <div><h3>Donors are asked in order</h3><p>Only compatible, available, eligible donors past their 90-day cooldown are notified. The closest and most reliable are asked first.</p></div>
+        </li>
+        <li>
+          <span class="how-steps__number">04</span>
+          <div><h3>You arrange the visit</h3><p>When a donor accepts, their name and number appear on your request page. Call, agree a time with the blood bank, and go together on the day.</p></div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="how-col how-col--aside">
+      <p class="eyebrow">If you can give</p>
+      <h2 class="headline headline--sm">What “eligible” actually means.</h2>
+      <ul class="rule-list">
+        <li><span class="rule-list__mark">{{ icon('check') }}</span><div><strong>90 days since your last whole-blood donation</strong><p>The registry calculates this from your recorded donation date. It will not ask you early, even for a critical request.</p></div></li>
+        <li><span class="rule-list__mark">{{ icon('check') }}</span><div><strong>Between 18 and 65, and at least 50 kg</strong><p>These are the eligibility basics for whole blood. The blood bank still checks your haemoglobin and vitals on the day.</p></div></li>
+        <li><span class="rule-list__mark">{{ icon('check') }}</span><div><strong>Available in the city you chose</strong><p>You are only matched inside your chosen city. Pausing takes one tap and does not delete your record.</p></div></li>
+        <li><span class="rule-list__mark">{{ icon('check') }}</span><div><strong>Well enough on the day</strong><p>No fever, recent infection, tattoo in the last six months, pregnancy, or new medication without a doctor’s clearance. If in doubt, call the blood bank.</p></div></li>
+      </ul>
+      <div class="aside-note">
+        <span class="aside-note__mark">{{ icon('clock') }}</span>
+        <p><strong>Give about 350 ml.</strong> The body replaces the plasma within a day, and red cells over a few weeks. The tea and biscuits take longer than the donation.</p>
+      </div>
+      <a class="btn btn--red" href="{{ url_for('auth.register') }}">Join the donor list {{ icon('arrow') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="matching">
+  <div class="shell">
+    <div class="split-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> How a match is ranked</p>
+        <h2 class="headline">The score is boring on purpose.</h2>
+      </div>
+      <p class="split-head__note">Every donor on a request’s shortlist gets a score out of 100. The weights are fixed, printed here, and not adjusted by anyone at the desk. A donor outside the 90-day cooldown is never included, however high the rest of the score would be.</p>
+    </div>
+    <div class="score-table">
+      <div class="score-row"><span class="score-row__points">40</span><div><h3>Blood-group compatibility</h3><p>The full ABO and Rh matrix. An exact group match scores higher than a compatible-but-different group.</p></div></div>
+      <div class="score-row"><span class="score-row__points">20</span><div><h3>Eligibility</h3><p>At least 90 days since the last recorded whole-blood donation. This is a hard filter, not a bonus.</p></div></div>
+      <div class="score-row"><span class="score-row__points">10</span><div><h3>Availability</h3><p>The donor has kept their availability switch on. Paused donors are not asked.</p></div></div>
+      <div class="score-row"><span class="score-row__points">15</span><div><h3>Track record</h3><p>Recorded donations and how often the donor responds to asks. New donors get a neutral score, not a penalty.</p></div></div>
+      <div class="score-row"><span class="score-row__points">15</span><div><h3>Distance</h3><p>Haversine distance from the hospital. Closer scores higher, up to 60 km. Beyond that, the desk looks for a different city.</p></div></div>
+      <div class="score-row score-row--penalty"><span class="score-row__points">−6</span><div><h3>Recent asks</h3><p>A small penalty for donors already contacted in the last 30 days to avoid asking the same kind person every week.</p></div></div>
+    </div>
+    <p class="score-footnote">{{ icon('info') }} The score orders the ask list. It never decides whether a donation happens. The donor and the hospital do that.</p>
+  </div>
+</section>
+
+<section class="section section--paper-deep" id="compatibility">
+  <div class="shell compat-grid compat-grid--reverse">
+    <div class="compat-panel">
+      {% include "partials/compatibility_table.html" %}
+    </div>
+    <div class="compat-copy">
+      <p class="eyebrow">The compatibility table</p>
+      <h2 class="headline headline--sm">Read the row, not the myth.</h2>
+      <p>Recipients are on the left, donors across the top. O-negative donors can give to every group, but O-negative patients can only receive O-negative. AB-positive patients can receive from everyone, but AB-positive blood is not universal.</p>
+      <p>Rh-negative recipients should not receive Rh-positive red cells. The matrix above reflects that rule. Plasma and platelets have a different compatibility map; this registry is built for red-cell requests.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="safety">
+  <div class="shell two-copy">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Safety and privacy</p>
+      <h2 class="headline">The rules we won’t bend.</h2>
+    </div>
+    <div class="two-copy__body">
+      <dl class="faq-list">
+        <div>
+          <dt>Is money involved?</dt>
+          <dd>No. Buying or selling blood is illegal in India. If anyone asks for payment through this registry, report the request number to the desk immediately.</dd>
+        </div>
+        <div>
+          <dt>Who sees my phone number?</dt>
+          <dd>Before you accept: nobody outside the registry desk. After you accept: the requester for that one request. It is never shown on the public donor list.</dd>
+        </div>
+        <div>
+          <dt>Can I change my mind after accepting?</dt>
+          <dd>Yes. Call the requester and tell them, then write to the desk. A last-minute cancellation is hard, but a donor who is unwell should not donate. We would rather find another person.</dd>
+        </div>
+        <div>
+          <dt>Is this a hospital or blood bank?</dt>
+          <dd>No. Rakt Setu is a student-run community registry. Hospitals collect, test and transfuse blood. We only help people find each other.</dd>
+        </div>
+        <div>
+          <dt>What about rare groups?</dt>
+          <dd>Bombay blood (Oh) and other rare phenotypes need a specialist registry. Post the request and call the hospital blood bank directly; we will do what we can, but we won’t pretend to have supply we don’t.</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="donor-band donor-band--short">
+  <div class="shell donor-band__grid">
+    <div><p class="eyebrow eyebrow--light">One ask, one answer</p><h2 class="display display--small">The list is only as good as its last update.</h2></div>
+    <div class="donor-band__body">
+      <p>If you have moved city, changed your number or donated elsewhere, update your profile. It takes a minute and prevents a wasted phone call on the worst day of someone’s week.</p>
+      <a class="btn btn--paper" href="{{ url_for('auth.login') }}">Update my details {{ icon('arrow') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

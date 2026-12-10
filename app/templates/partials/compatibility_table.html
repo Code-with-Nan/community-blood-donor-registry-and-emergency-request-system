@@ -1,0 +1,36 @@
+{% from "partials/ui.html" import icon %}
+<div class="compat-table-wrap" tabindex="0" role="region" aria-label="Blood compatibility matrix">
+  <table class="compat-table">
+    <caption class="sr-only">Which donor blood groups can give red cells to which recipient groups</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="compat-table__corner">
+          <span class="compat-table__axis">Recipient ↓<br>Donor →</span>
+        </th>
+        {% for donor_group in blood_groups %}
+          <th scope="col" class="compat-table__head">{{ donor_group }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for recipient, donors in compatibility.items() %}
+        <tr>
+          <th scope="row" class="compat-table__rowhead">{{ recipient }}</th>
+          {% for donor_group in blood_groups %}
+            <td>
+              {% if donor_group in donors %}
+                <span class="compat-mark"><span class="sr-only">Compatible</span></span>
+              {% else %}
+                <span class="compat-empty"><span class="sr-only">Not compatible</span>·</span>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="compat-legend">
+  <span><span class="compat-mark" aria-hidden="true"></span> compatible red-cell donation</span>
+  <span><span class="compat-empty" aria-hidden="true">·</span> not compatible</span>
+</div>

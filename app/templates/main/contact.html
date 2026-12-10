@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, field_error, error_summary %}
+{% block title %}Contact the registry desk — Rakt Setu{% endblock %}
+{% block body_class %}page-contact{% endblock %}
+{% block content %}
+<section class="page-head page-head--community">
+  <div class="shell page-head__inner">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Registry desk</p>
+      <h1 class="display">A person reads these. Not a bot.</h1>
+      <p class="page-head__lead">For help with a request, a donor question, a hospital partnership, or a correction to your record. Include the request number if you have one.</p>
+    </div>
+  </div>
+</section>
+
+<div class="shell contact-grid">
+  <div class="contact-form-col">
+    {{ error_summary(errors) }}
+    <form method="post" action="{{ url_for('main.contact') }}" class="form form--wide" data-validate novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="field-grid">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input type="text" id="name" name="name" value="{{ form.get('name', '') }}" autocomplete="name" data-required="name" data-min="2">
+          {{ field_error(errors, 'name') }}
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" autocomplete="email" inputmode="email" data-required="email">
+          {{ field_error(errors, 'email') }}
+        </div>
+        <div class="field field--span2">
+          <label for="topic">What is this about?</label>
+          <select id="topic" name="topic" data-required="topic">
+            {% for topic in topics %}
+              <option value="{{ topic }}" {% if form.get('topic') == topic %}selected{% endif %}>{{ topic }}</option>
+            {% endfor %}
+          </select>
+          {{ field_error(errors, 'topic') }}
+        </div>
+        <div class="field field--span2">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="7" maxlength="2000" data-required="message" data-min="20" data-counter aria-describedby="message-hint">{{ form.get('message', '') }}</textarea>
+          <p class="field-hint field-hint--counter" id="message-hint"><span data-counter-output>0</span>/2000 · For a request, include the request number and hospital.</p>
+          {{ field_error(errors, 'message') }}
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--red" type="submit">Send to the desk {{ icon('arrow') }}</button>
+        <p class="form-fineprint">Usually answered within one working day.</p>
+      </div>
+    </form>
+  </div>
+
+  <aside class="contact-aside">
+    <section class="side-panel">
+      <p class="panel__kicker">Direct</p>
+      <p class="contact-email"><a href="mailto:hello@raktsetu.in">hello@raktsetu.in</a></p>
+      <p class="side-panel__note">Mon–Sat, 9am–7pm IST. We are students, so replies can come after class. Urgent request verification is checked first.</p>
+      <div class="contact-hours">
+        <div><span>Mon–Fri</span><strong>9am – 7pm</strong></div>
+        <div><span>Saturday</span><strong>10am – 4pm</strong></div>
+        <div><span>Sunday</span><strong>Critical requests only</strong></div>
+      </div>
+    </section>
+
+    <section class="side-panel side-panel--urgent">
+      <p class="panel__kicker">If this is an emergency</p>
+      <p class="contact-emergency">Call <a href="tel:112">112</a> and speak to the hospital blood bank. Do not wait for an email reply.</p>
+      <p class="side-panel__note">Rakt Setu asks volunteer donors. It cannot dispatch blood or an ambulance.</p>
+    </section>
+
+    <section class="side-panel side-panel--quiet">
+      <p class="panel__kicker">Reporting a problem</p>
+      <p class="side-panel__note">If someone asks for money, shares a number without consent, or posts a request that isn’t real, write to us with the request number. We remove first and ask questions after.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

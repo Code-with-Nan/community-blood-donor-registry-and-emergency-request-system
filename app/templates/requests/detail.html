@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, status_badge, urgency_badge, blood_group %}
+{% block title %}Request #{{ req.id }} · {{ req.patient_name }} — Rakt Setu{% endblock %}
+{% block body_class %}page-request-detail{% endblock %}
+
+{% block content %}
+<section class="detail-head" data-request-detail data-request-id="{{ req.id }}" data-status-url="{{ url_for('requests.status_json', request_id=req.id) }}" data-version="{{ req.updated_at.isoformat() if req.updated_at else '' }}|{{ accepted_count }}|{{ notified_count }}|{{ declined_count }}|{{ own_match.status if own_match else '' }}">
+  <div class="shell">
+    <a class="back-link" href="{% if is_admin %}{{ url_for('admin.requests_list') }}{% elif is_owner %}{{ url_for('requests.mine') }}{% else %}{{ url_for('donors.dashboard') }}{% endif %}">
+      {{ icon('arrow') }} {% if is_admin %}Back to the queue{% elif is_owner %}All my requests{% else %}Back to my dashboard{% endif %}
+    </a>
+
+    <div class="detail-head__grid">
+      <div class="detail-head__main">
+        <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Request #{{ req.id }} · {{ req.city }}{% if is_admin %} · {{ req.requester_name }}{% endif %}</p>
+        <h1 class="display display--small">{{ req.patient_name }}</h1>
+        <p class="detail-head__place">{{ req.hospital_name }}, {{ req.city }}</p>
+        <div class="badge-row badge-row--lg" aria-live="polite">
+          {{ urgency_badge(req.urgency) }}
+          <span class="status status--{{ req.status }}" data-status-badge>{{ req.status|status_label }}</span>
+          <span class="live-tag live-tag--quiet" data-live-tag><span class="live-dot" aria-hidden="true"></span> {{ 'Live' if req.status in open_statuses else 'Final' }}</span>
+        </div>
+      </div>
+      <div class="detail-head__group">
+        <span class="detail-head__group-label">Needs</span>
+        {{ blood_group(req.blood_group) }}
+        <span class="detail-head__units">{{ req.units }} unit{{ 's' if req.units != 1 }}</span>
+      </div>
+    </div>
+
+    <dl class="detail-meta">
+      <div>
+        <dt>Posted</dt>
+        <dd>{{ req.created_at|dt('%d %b, %-I:%M %p') }}</dd>
+      </div>
+      <div>
+        <dt>Needed by</dt>
+        <dd>{% if req.needed_by %}{{ req.needed_by|dt('%d %b, %-I:%M %p') }}{% else %}Not fixed{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Requester</dt>
+        <dd>{{ req.requester_name if (is_owner or is_admin or requester_contact) else req.requester_name|masked_name }}</dd>
+      </div>
+      <div>
+        <dt>Location</dt>
+        <dd>{{ req.city }}{% if req.location_source == 'city' %}<span class="meta-note"> · city-centre estimate</span>{% endif %}</dd>
+      </div>
+      {% if is_owner or is_admin %}
+        <div>
+          <dt>Contact</dt>
+          <dd><a href="tel:{{ req.contact_phone }}">{{ req.contact_phone|phone_display }}</a></dd>
+        </div>
+      {% endif %}
+    </dl>
+  </div>
+</section>
+
+<div class="shell detail-grid">
+  <div class="detail-main">
+    <section class="panel timeline-panel" aria-labelledby="timeline-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">Tracking</p>
+          <h2 id="timeline-title">Where this request stands</h2>
+        </div>
+        <span class="panel__aside" data-updated-label>Checked just now</span>
+      </header>
+
+      <ol class="timeline" data-timeline>
+        {% for step in timeline %}
+          <li class="timeline-step is-{{ step.state }}" data-step="{{ step.key }}">
+            <span class="timeline-step__dot">
+              {% if step.state == 'done' %}{{ icon('check') }}{% endif %}
+            </span>
+            <div class="timeline-step__body">
+              <div class="timeline-step__top">
+                <h3>{{ step.label }}</h3>
+                <time data-time {% if step.at %}datetime="{{ step.at.isoformat() }}"{% endif %}>{{ step.at|dt if step.at else '—' }}</time>
+              </div>
+              <p>{{ step.detail }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+      <p class="timeline-note">{{ icon('refresh') }} This page refreshes its status every 15 seconds. You can leave it open.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="responders-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">People, not pings</p>
+          <h2 id="responders-title">Who has responded</h2>
+        </div>
+        <span class="panel__aside" data-response-count>
+          {% if accepted_count %}{{ accepted_count }} accepted{% elif notified_count %}{{ notified_count }} notified{% else %}No responses yet{% endif %}
+        </span>
+      </header>
+
+      {% if is_owner or is_admin %}
+        <div data-accepted-region>
+          {% if accepted %}
+            <ul class="responder-list" data-accepted-list>
+              {% for a in accepted %}
+                <li class="responder">
+                  <span class="avatar">{{ a.name|initial }}</span>
+                  <div class="responder__body">
+                    <p class="responder__name">{{ a.name }} <span>{{ a.blood_group }}</span></p>
+                    <p class="responder__meta">{{ a.area or a.city }} · accepted {{ a.responded_at|time_ago }}</p>
+                  </div>
+                  <div class="responder__contact">
+                    <a class="btn btn--ghost btn--small" href="tel:{{ a.phone }}">{{ icon('phone') }} {{ a.phone|phone_display }}</a>
+                    <span class="responder__status">{{ 'Donated' if a.status == 'donated' else 'Accepted' }}</span>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <ul class="responder-list" data-accepted-list hidden></ul>
+          {% endif %}
+
+          <div class="responder-empty" data-accepted-empty {% if accepted %}hidden{% endif %}>
+            <span class="responder-empty__mark">{{ icon('users') }}</span>
+            <div>
+              <h3>{% if req.status == 'pending' %}No one has been asked yet.{% elif req.status == 'fulfilled' %}This request closed without a recorded donor.{% else %}The ask is out. Contact details appear here on acceptance.{% endif %}</h3>
+              <p>
+                {% if req.status == 'pending' %}
+                  A coordinator verifies the hospital first. Then compatible donors are notified.
+                {% elif accepted_count %}
+                  Contact details for accepted donors are shown above.
+                {% elif notified_count %}
+                  {{ notified_count }} compatible donor{{ 's have' if notified_count != 1 else ' has' }} been notified. We never reveal a donor’s number before they say yes.
+                {% else %}
+                  No compatible, available donors were found yet. The desk can retry matching as donors become available.
+                {% endif %}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {% if is_admin %}
+          <div class="match-ledger">
+            <div class="match-ledger__head">
+              <h3>Match ledger</h3>
+              <span>Visible to the registry desk only</span>
+            </div>
+            {% if matches %}
+              <div class="table-wrap">
+                <table class="data-table data-table--compact">
+                  <thead>
+                    <tr><th scope="col">Donor</th><th scope="col">Group</th><th scope="col">Distance</th><th scope="col">Score</th><th scope="col">Status</th><th scope="col">Notified</th></tr>
+                  </thead>
+                  <tbody>
+                    {% for m in matches %}
+                      <tr>
+                        <td data-label="Donor"><a class="table-link" href="tel:{{ m.donor_phone }}">{{ m.donor_name }}</a><span class="table-sub">{{ m.donor_city }}</span></td>
+                        <td data-label="Group">{{ m.donor_group }}</td>
+                        <td data-label="Distance">{% if m.distance_km is not none %}{{ '%.1f'|format(m.distance_km) }} km{% else %}—{% endif %}</td>
+                        <td data-label="Score"><span class="score">{{ m.score }}</span></td>
+                        <td data-label="Status"><span class="match-status match-status--{{ m.status }}">{{ m.status }}</span></td>
+                        <td data-label="Notified" class="muted">{{ m.notified_at|time_ago }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="panel__empty-line">No matches created yet. Verify the request to start matching.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        {% if own_match %}
+          <div class="own-match">
+            <div class="own-match__head">
+              <span class="blood-group blood-group--lg">{{ own_match.donor_group }}</span>
+              <div>
+                <h3>You were matched to this request</h3>
+                <p>{{ own_match.status|capitalize }} · {% if own_match.distance_km is not none %}{{ '%.1f'|format(own_match.distance_km) }} km from your area{% else %}distance unavailable{% endif %}</p>
+              </div>
+            </div>
+            {% if own_match.status == 'notified' %}
+              <p>Your number is still private. Accept from your dashboard if you can travel, or decline and we’ll ask the next donor.</p>
+              <div class="inline-actions">
+                <a class="btn btn--red btn--small" href="{{ url_for('donors.dashboard') }}#requests">Go to my dashboard</a>
+              </div>
+            {% elif own_match.status in ('accepted', 'donated') %}
+              <div class="contact-reveal">
+                <span class="contact-reveal__label">{{ icon('phone') }} Requester</span>
+                <a href="tel:{{ req.contact_phone }}">{{ req.requester_name }} · {{ req.contact_phone|phone_display }}</a>
+                <span class="contact-reveal__note">Shared because you accepted. Call before travelling.</span>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="panel__empty-line">You are viewing this because you are linked to the request, but no match record was found.</p>
+        {% endif %}
+      {% endif %}
+    </section>
+
+    <section class="panel detail-notes" aria-labelledby="notes-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">From the family</p>
+          <h2 id="notes-title">The note</h2>
+        </div>
+      </header>
+      {% if req.notes %}
+        <blockquote class="detail-quote">{{ req.notes }}</blockquote>
+      {% else %}
+        <p class="panel__empty-line">No extra note was added. The hospital, group and contact number are the whole brief.</p>
+      {% endif %}
+      <div class="detail-facts">
+        <div><span>Hospital</span><strong>{{ req.hospital_name }}</strong></div>
+        <div><span>Blood group</span><strong>{{ req.blood_group }}</strong></div>
+        <div><span>Units</span><strong>{{ req.units }}</strong></div>
+        <div><span>City</span><strong>{{ req.city }}</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="detail-aside">
+    <section class="side-panel action-panel">
+      <p class="panel__kicker">Actions</p>
+
+      {% if is_admin %}
+        {% if req.status == 'pending' %}
+          <form method="post" action="{{ url_for('admin.verify_request', request_id=req.id) }}" class="stack-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--red btn--block" type="submit">Verify and match donors</button>
+          </form>
+          <details class="action-details">
+            <summary>Not accepting this request</summary>
+            <form method="post" action="{{ url_for('admin.reject_request', request_id=req.id) }}" class="stack-form" data-confirm="Reject this request? The requester will be notified and no donors will be asked.">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <label for="reject_reason">Reason (optional, shared with requester)</label>
+              <textarea id="reject_reason" name="reason" rows="2" maxlength="500"></textarea>
+              <button class="btn btn--ghost btn--block" type="submit">Reject request</button>
+            </form>
+          </details>
+        {% elif req.status in ['verified', 'matching'] %}
+          <form method="post" action="{{ url_for('admin.fulfil_request', request_id=req.id) }}" class="stack-form" data-confirm="Mark this request fulfilled? Accepted donors will be recorded as having donated and placed in the 90-day cooldown.">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--dark btn--block" type="submit">Mark fulfilled</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.rematch', request_id=req.id) }}" class="stack-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--outline btn--block" type="submit">Notify more donors</button>
+          </form>
+          <details class="action-details">
+            <summary>Close without fulfilment</summary>
+            <form method="post" action="{{ url_for('admin.close', request_id=req.id) }}" class="stack-form" data-confirm="Close this request? Accepted donors will be told not to travel.">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <label for="close_reason">Reason (optional)</label>
+              <textarea id="close_reason" name="reason" rows="2" maxlength="500"></textarea>
+              <button class="btn btn--ghost btn--block" type="submit">Close request</button>
+            </form>
+          </details>
+        {% endif %}
+        <a class="text-link text-link--small" href="{{ url_for('admin.requests_list') }}">Back to desk queue</a>
+      {% elif is_owner %}
+        {% if req.status in ['verified', 'matching'] %}
+          <form method="post" action="{{ url_for('requests.fulfil', request_id=req.id) }}" class="stack-form" data-confirm="Mark this request fulfilled? Accepted donors will be recorded as having donated and placed in a 90-day cooldown.">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--dark btn--block" type="submit">The transfusion happened</button>
+          </form>
+        {% endif %}
+        {% if req.status in ['pending', 'verified', 'matching'] %}
+          <details class="action-details" {% if req.status == 'pending' %}open{% endif %}>
+            <summary>Close this request</summary>
+            <form method="post" action="{{ url_for('requests.cancel', request_id=req.id) }}" class="stack-form" data-confirm="Close this request? Donors who accepted will be told not to travel.">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <label for="cancel_reason">Reason (optional)</label>
+              <textarea id="cancel_reason" name="reason" rows="2" maxlength="500" placeholder="e.g. The hospital found units internally."></textarea>
+              <button class="btn btn--ghost btn--block" type="submit">Close request</button>
+            </form>
+          </details>
+        {% endif %}
+        <p class="side-panel__note">Only mark fulfilled when the hospital has the units. It writes the donation onto the donor’s record.</p>
+      {% endif %}
+
+      {% if not is_owner and not is_admin %}
+        <p class="side-panel__note">You’re seeing this because you were matched. Respond from your dashboard; nothing here changes your record.</p>
+      {% endif %}
+    </section>
+
+    <section class="side-panel privacy-panel">
+      <p class="panel__kicker">Privacy</p>
+      <div class="privacy-row"><span>{{ icon('lock') }}</span><p>Donor names and numbers are shown to the requester only after acceptance.</p></div>
+      <div class="privacy-row"><span>{{ icon('shield') }}</span><p>The registry desk sees both sides to resolve disputes. No one else does.</p></div>
+      <div class="privacy-row"><span>{{ icon('phone') }}</span><p>Call, don’t message, on donation day. Blood banks need the donor present, not a text thread.</p></div>
+      <p class="side-panel__note">If a number is being misused, write to <a href="mailto:hello@raktsetu.in">hello@raktsetu.in</a> with the request number.</p>
+    </section>
+
+    <section class="side-panel side-panel--quiet">
+      <p class="panel__kicker">Hospital note</p>
+      <p class="side-panel__note">{% if req.location_source == 'hospital' %}Distance is measured from the hospital’s listed coordinates.{% else %}This hospital isn’t in our coordinate list, so distances use the city centre. Treat them as rough.{% endif %}</p>
+      <p class="side-panel__note">Request #{{ req.id }} · last updated <span data-updated-inline>{{ req.updated_at|time_ago }}</span>.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

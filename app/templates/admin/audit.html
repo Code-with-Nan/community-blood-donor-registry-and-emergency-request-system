@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon %}
+{% block title %}Audit log — Registry desk{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% block content %}
+<section class="desk-head desk-head--slim">
+  <div class="shell">
+    <div class="desk-head__top">
+      <div>
+        <p class="eyebrow eyebrow--light">Registry desk</p>
+        <h1 class="display display--small">Audit log</h1>
+        <p class="desk-head__lead">Every verification, pause, fulfilment, export and contact message. The last 200 events, newest first.</p>
+      </div>
+      <div class="desk-head__meta">
+        <p class="desk-date">{{ today|dateonly }}</p>
+        <p>Read-only record</p>
+      </div>
+    </div>
+    {% include "partials/admin_nav.html" %}
+  </div>
+</section>
+
+<div class="shell admin-shell">
+  <section class="panel panel--table">
+    <div class="table-wrap">
+      <table class="data-table data-table--compact audit-table">
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Details</th><th scope="col">IP</th></tr>
+        </thead>
+        <tbody>
+          {% for a in rows %}
+            <tr>
+              <td data-label="When">{{ a.created_at|dt('%d %b, %-I:%M %p') }}</td>
+              <td data-label="Actor">
+                {% if a.actor_name %}{{ a.actor_name }}<span class="table-sub">{{ a.actor_role }}</span>{% else %}<span class="muted">System</span>{% endif %}
+              </td>
+              <td data-label="Action"><span class="mono">{{ a.action }}</span></td>
+              <td data-label="Entity">{% if a.entity_type %}{{ a.entity_type }}{% if a.entity_id %} #{{ a.entity_id }}{% endif %}{% else %}—{% endif %}</td>
+              <td data-label="Details" class="audit-details">
+                {% if a.details %}
+                  <details>
+                    <summary>View</summary>
+                    <pre>{{ a.details }}</pre>
+                  </details>
+                {% else %}<span class="muted">—</span>{% endif %}
+              </td>
+              <td data-label="IP" class="mono muted">{{ a.ip_address or '—' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6"><p class="table-empty">No audit entries yet.</p></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

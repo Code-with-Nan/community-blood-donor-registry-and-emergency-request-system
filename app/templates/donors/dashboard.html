@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, status_badge, urgency_badge, availability_toggle, empty_state with context %}
+{% block title %}Donor dashboard — Rakt Setu{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div class="shell dash-head__inner">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Donor dashboard</p>
+      <h1 class="display display--small">{{ greeting }}, {{ current_user.name|first_name }}.</h1>
+      <p class="dash-head__lead">
+        {% if incoming %}
+          {{ incoming|length }} request{{ 's' if incoming|length != 1 }} {{ 'are' if incoming|length != 1 else 'is' }} waiting on your answer.
+        {% else %}
+          No one needs your blood group this minute. Keep your availability honest — that is the whole job.
+        {% endif %}
+      </p>
+    </div>
+    <div class="dash-head__status">
+      <span class="avatar avatar--lg">{{ current_user.name|initial }}</span>
+      <div>
+        <p class="dash-head__name">{{ current_user.name }}</p>
+        <p class="dash-head__sub">{{ donor.blood_group }} · {{ donor.city }}{% if donor.area %} · {{ donor.area }}{% endif %}</p>
+        <div class="badge-row">
+          {% if donor.verified %}<span class="verified-tag">{{ icon('shield') }} Verified donor</span>{% else %}<span class="pending-tag">{{ icon('clock') }} Verification pending</span>{% endif %}
+          <span class="availability-tag {{ 'is-on' if donor.availability else 'is-off' }}">{{ 'Available' if donor.availability else 'Paused' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="shell dashboard-grid">
+  <div class="dashboard-main">
+    {% if not donor.verified %}
+      <div class="notice notice--wide">
+        <span class="notice__mark">{{ icon('shield') }}</span>
+        <div>
+          <h2>Your profile is with the registry desk.</h2>
+          <p>A coordinator checks donor details before matching starts — usually within a day. You can still edit your profile and choose your availability now.</p>
+        </div>
+        <a class="text-link" href="{{ url_for('donors.profile') }}">Review profile {{ icon('arrow') }}</a>
+      </div>
+    {% endif %}
+    {% if not eligibility.eligible %}
+      <div class="notice notice--wide notice--quiet">
+        <span class="notice__mark">{{ icon('clock') }}</span>
+        <div>
+          <h2>You’re inside the 90-day cooldown.</h2>
+          <p>Last donation on {{ eligibility.last_donation_date|dateonly }}. You’ll be eligible again on <strong>{{ eligibility.next_eligible|dateonly }}</strong> ({{ eligibility.days_remaining }} days). We won’t ask you before then.</p>
+        </div>
+      </div>
+    {% endif %}
+
+    <section class="panel" id="requests" aria-labelledby="incoming-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">Waiting on you</p>
+          <h2 id="incoming-title">Requests matched to your group</h2>
+        </div>
+        <span class="count-badge">{{ incoming|length }}</span>
+      </header>
+
+      {% if incoming %}
+        <ul class="ask-list">
+          {% for m in incoming %}
+            <li class="ask ask--{{ m.urgency }}">
+              <div class="ask__body">
+                <div class="ask__head">
+                  <span class="blood-group blood-group--lg">{{ m.blood_group }}</span>
+                  <div class="ask__title">
+                    <h3>{{ m.patient_name }} <span>{{ m.units }} unit{{ 's' if m.units != 1 }}</span></h3>
+                    <p>{{ m.hospital_name }} · {{ m.city }}</p>
+                  </div>
+                  {{ urgency_badge(m.urgency) }}
+                </div>
+                <div class="ask__meta">
+                  <span>{{ icon('pin') }} {% if m.distance_km is not none %}{{ '%.1f'|format(m.distance_km) }} km from your area{% else %}Distance unavailable{% endif %}</span>
+                  <span>{{ icon('clock') }} Asked {{ m.notified_at|time_ago }}</span>
+                  {% if m.needed_by %}<span>{{ icon('calendar') }} Needed by {{ m.needed_by|dt('%d %b, %-I:%M %p') }}</span>{% endif %}
+                </div>
+                <div class="ask__actions">
+                  <form method="post" action="{{ url_for('donors.respond', match_id=m.match_id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="accept">
+                    <button class="btn btn--red btn--small" type="submit">I can donate</button>
+                  </form>
+                  <form method="post" action="{{ url_for('donors.respond', match_id=m.match_id) }}"
+                        data-confirm="Decline this request? The family will not see your details, and the next compatible donor will be asked.">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="decline">
+                    <button class="btn btn--ghost btn--small" type="submit">Not this time</button>
+                  </form>
+                  <p class="ask__privacy">{{ icon('lock') }} Your number stays hidden unless you accept.</p>
+                </div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {{ empty_state('drop', 'No one has asked you yet. That’s a good thing.', 'When a nearby request matches your group and you are past the 90-day cooldown, you’ll get an alert here, by email and by SMS. Keep your availability current so we don’t waste your time.', url_for('donors.profile'), 'Review my details') }}
+      {% endif %}
+    </section>
+
+    <section class="panel" id="responses" aria-labelledby="accepted-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">Your word</p>
+          <h2 id="accepted-title">Accepted requests</h2>
+        </div>
+        {% if accepted %}<span class="panel__aside">Contact details shared with the family</span>{% endif %}
+      </header>
+
+      {% if accepted %}
+        <ul class="accepted-list">
+          {% for a in accepted %}
+            <li class="accepted-item">
+              <div class="accepted-item__mark">{{ icon('check') }}</div>
+              <div class="accepted-item__body">
+                <div class="accepted-item__top">
+                  <h3>{{ a.patient_name }} <span>{{ a.blood_group }} · {{ a.units }} unit{{ 's' if a.units != 1 }}</span></h3>
+                  {{ status_badge(a.request_status) }}
+                </div>
+                <p>{{ a.hospital_name }}, {{ a.city }} · accepted {{ a.responded_at|time_ago }}</p>
+                <div class="contact-reveal">
+                  <span class="contact-reveal__label">{{ icon('phone') }} Requester</span>
+                  <a href="tel:{{ a.contact_phone }}">{{ a.requester_name }} · {{ a.contact_phone|phone_display }}</a>
+                  <span class="contact-reveal__note">Shared for this donation only.</span>
+                </div>
+                {% if a.notes %}<p class="accepted-item__note">“{{ a.notes }}”</p>{% endif %}
+              </div>
+              <a class="text-link accepted-item__link" href="{{ url_for('requests.detail', request_id=a.request_id) }}">Track {{ icon('arrow') }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="panel__empty-line">Nothing accepted yet. Saying yes once is enough to start a record here.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="history-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">On the record</p>
+          <h2 id="history-title">Donation history</h2>
+        </div>
+        <span class="panel__aside">Confirmed by the registry desk</span>
+      </header>
+      {% if history %}
+        <div class="table-wrap">
+          <table class="data-table data-table--compact">
+            <thead><tr><th scope="col">Date</th><th scope="col">Hospital</th><th scope="col">City</th><th scope="col">Units</th><th scope="col">Note</th></tr></thead>
+            <tbody>
+              {% for h in history %}
+                <tr>
+                  <td data-label="Date">{{ h.donated_on|dateonly }}</td>
+                  <td data-label="Hospital">{{ h.hospital_name }}</td>
+                  <td data-label="City">{{ h.city }}</td>
+                  <td data-label="Units">{{ h.units }}</td>
+                  <td data-label="Note" class="muted">{{ h.notes or '—' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="panel__empty-line">No recorded donations yet. A donation appears here once the hospital confirms it through a request.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="dashboard-aside">
+    <section class="side-panel">
+      <p class="panel__kicker">Availability</p>
+      {{ availability_toggle(donor.availability) }}
+      <p class="side-panel__note">Pausing does not delete your profile or history. It just stops new matches.</p>
+    </section>
+
+    <section class="side-panel eligibility-panel">
+      <p class="panel__kicker">Eligibility</p>
+      {% if eligibility.eligible %}
+        <p class="eligibility-state eligibility-state--ok">{{ icon('check') }} Eligible now</p>
+        <p class="side-panel__note">{% if eligibility.last_donation_date %}Last donation {{ eligibility.last_donation_date|dateonly }}. The 90-day window has passed.{% else %}No previous donation on record. A coordinator will confirm eligibility at the blood bank.{% endif %}</p>
+      {% else %}
+        <p class="eligibility-state eligibility-state--wait">{{ icon('clock') }} Eligible {{ eligibility.next_eligible|dateonly }}</p>
+        <div class="progress" role="img" aria-label="{{ cooldown_progress }} percent of the 90-day cooldown completed">
+          <span style="width: {{ cooldown_progress }}%"></span>
+        </div>
+        <p class="side-panel__note">{{ eligibility.days_remaining }} days to go. We will not match you before then.</p>
+      {% endif %}
+      <dl class="small-stats">
+        <div><dt>Asked</dt><dd>{{ waiting + accepted_total + declined_total }}</dd></div>
+        <div><dt>Accepted</dt><dd>{{ accepted_total }}</dd></div>
+        <div><dt>Response</dt><dd>{% if response_rate is not none %}{{ response_rate }}%{% else %}—{% endif %}</dd></div>
+      </dl>
+    </section>
+
+    <section class="side-panel" id="notifications">
+      <div class="side-panel__head">
+        <p class="panel__kicker">In-app alerts</p>
+        {% if notifications %}<span class="count-badge count-badge--sm">{{ notifications|length }}</span>{% endif %}
+      </div>
+      {% if notifications %}
+        <ul class="notification-list">
+          {% for n in notifications[:4] %}
+            <li class="notification-item {{ 'is-unread' if n.status == 'sent' }}">
+              <p class="notification-item__subject">{{ n.subject }}</p>
+              <p class="notification-item__time">{{ n.created_at|time_ago }}</p>
+              {% if n.request_id %}<a class="text-link text-link--small" href="{{ url_for('requests.detail', request_id=n.request_id) }}">Open request</a>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <form method="post" action="{{ url_for('donors.mark_notifications_read') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="text-button" type="submit">Mark all as read</button>
+        </form>
+      {% else %}
+        <p class="panel__empty-line">No alerts yet. Match alerts arrive here, by email and by SMS.</p>
+      {% endif %}
+      <p class="side-panel__note">Email and SMS are simulated for this college build — check the terminal running the app.</p>
+    </section>
+
+    <section class="side-panel side-panel--quiet">
+      <p class="panel__kicker">Your details</p>
+      <p class="side-panel__note">Phone, locality, weight and blood group live on your profile. Keeping them current is more useful than adding more donors.</p>
+      <a class="text-link" href="{{ url_for('donors.profile') }}">Edit profile {{ icon('arrow') }}</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

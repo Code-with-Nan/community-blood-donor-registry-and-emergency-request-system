@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon %}
+{% block title %}About Team COSMOS — Rakt Setu{% endblock %}
+{% block body_class %}page-about{% endblock %}
+{% block content %}
+<section class="page-head page-head--community about-head">
+  <div class="shell page-head__inner page-head--split">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> About the project</p>
+      <h1 class="display">We built a list because the group chat wasn’t <em>working.</em></h1>
+      <p class="page-head__lead">Rakt Setu is a community blood registry made by Team COSMOS, a student team in Bengaluru. It is a college project with a real-world job: make the nearest willing donor findable, without turning anyone’s phone number into public property.</p>
+    </div>
+    <div class="about-head__aside">
+      <p class="eyebrow">The short version</p>
+      <dl class="fact-list">
+        <div><dt>Started</dt><dd>2024, as a semester project</dd></div>
+        <div><dt>Built by</dt><dd>Team COSMOS</dd></div>
+        <div><dt>Cities</dt><dd>Bengaluru, Mysuru, Hyderabad, Chennai, Mumbai, Delhi</dd></div>
+        <div><dt>Stack</dt><dd>Flask, MySQL, plain HTML/CSS/JS</dd></div>
+        <div><dt>Business model</dt><dd>None. Blood cannot be sold.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper-deep about-map-section">
+  <div class="shell about-map-grid">
+    <figure class="about-map">
+      <img src="{{ url_for('static', filename='img/registry-map.svg') }}" alt="An abstract map connecting the six cities in the registry, with Bengaluru marked as the registry desk." width="960" height="700" loading="lazy">
+      <figcaption>Six cities, one shared list. Distances are calculated from coordinates, never from live location.</figcaption>
+    </figure>
+    <div class="about-story">
+      <p class="eyebrow">Why this exists</p>
+      <h2 class="headline headline--sm">A forwarded message is not a system.</h2>
+      <p class="dropcap">Every blood request we saw started the same way: a photo of a hospital form, a phone number, and a request to forward it to ten groups. The right donor was often already in one of those groups. Nobody could find them in time.</p>
+      <p>So we built the boring part properly. A donor record that is checked. A request that is verified before it spreads. A matching list ordered by blood group, the 90-day cooldown, recent asks and distance. A dashboard where a donor can say yes or no without a phone call from a stranger.</p>
+      <p>It is not a hospital. It does not store blood. It cannot promise that a donor will appear. What it can do is shorten the distance between a family and the people most likely to help — and keep the process honest while doing it.</p>
+      <div class="about-signature">
+        <span class="about-signature__rule" aria-hidden="true"></span>
+        <p><strong>Team COSMOS</strong><br>Bengaluru, {{ current_year }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="split-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> What we hold to</p>
+        <h2 class="headline">Four rules, written down so we can be held to them.</h2>
+      </div>
+      <p class="split-head__note">A registry is a promise made to strangers. These are the promises we can actually keep.</p>
+    </div>
+    <ol class="principle-list">
+      <li>
+        <span class="principle-list__number">I</span>
+        <div><h3>Verify before amplifying.</h3><p>Every request is checked with the hospital before donors are contacted. We would rather be slow than spread a request that isn’t real.</p></div>
+      </li>
+      <li>
+        <span class="principle-list__number">II</span>
+        <div><h3>One request, one patient.</h3><p>No vague appeals, no “urgent need” without a hospital, group and contact. Specific requests get specific answers.</p></div>
+      </li>
+      <li>
+        <span class="principle-list__number">III</span>
+        <div><h3>Privacy is not a setting.</h3><p>Donor numbers are hidden until acceptance. Public pages show initials. The desk sees what it needs to resolve a problem, and nothing more.</p></div>
+      </li>
+      <li>
+        <span class="principle-list__number">IV</span>
+        <div><h3>No money, no exceptions.</h3><p>Buying or selling blood is illegal in India. Anyone who asks for payment through this registry is reported and removed.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section about-not">
+  <div class="shell about-not__grid">
+    <div>
+      <p class="eyebrow">Being clear</p>
+      <h2 class="headline headline--sm">What this is not.</h2>
+    </div>
+    <div class="about-not__body">
+      <ul class="not-list">
+        <li><span>{{ icon('x') }}</span><div><strong>Not a blood bank.</strong><p>We do not collect, test or store blood. Hospitals do. A donor still goes through the hospital’s screening.</p></div></li>
+        <li><span>{{ icon('x') }}</span><div><strong>Not an emergency service.</strong><p>If someone is bleeding now, call 112 and speak to the hospital blood bank. Do not wait for a dashboard to update.</p></div></li>
+        <li><span>{{ icon('x') }}</span><div><strong>Not a replacement for screening.</strong><p>The registry checks eligibility from what donors tell us and what we record. The blood bank makes the final medical call.</p></div></li>
+        <li><span>{{ icon('x') }}</span><div><strong>Not a finished product.</strong><p>This is a college build. It is honest about its edges, and the desk is a person you can email when something breaks.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="team-band">
+  <div class="shell team-grid">
+    <div>
+      <p class="eyebrow eyebrow--light">Team COSMOS</p>
+      <h2 class="display display--small">Six students, one registry desk.</h2>
+      <p class="team-intro">We split the work the way a small studio would. Everyone tests the flows; two people hold the phone numbers and verification queue.</p>
+    </div>
+    <ul class="team-roles">
+      <li><span>Registry &amp; verification</span><small>Hospital checks, donor calls, dispute handling</small></li>
+      <li><span>Matching &amp; backend</span><small>Flask, MySQL, scoring, notifications</small></li>
+      <li><span>Design &amp; front-end</span><small>HTML, CSS, accessibility, the words you’re reading</small></li>
+      <li><span>Outreach &amp; documentation</span><small>Blood banks, donor drives, README, handover</small></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--closing">
+  <div class="shell closing-grid">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Work with us</p>
+      <h2 class="headline">If your hospital or college wants to use this, write to us.</h2>
+    </div>
+    <div class="closing-grid__body">
+      <p>We are looking for blood banks in the six cities who will help us verify requests, and student teams who want to run a donor drive. We would rather hand over the code than keep it in a drawer.</p>
+      <div class="closing-grid__actions">
+        <a class="btn btn--red" href="{{ url_for('main.contact') }}">Contact the team</a>
+        <a class="btn btn--ghost" href="{{ url_for('main.find_donors') }}">See the registry</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

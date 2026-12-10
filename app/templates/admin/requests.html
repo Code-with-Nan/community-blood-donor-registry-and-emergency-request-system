@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, status_badge, urgency_badge %}
+{% block title %}Requests — Registry desk{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% block content %}
+<section class="desk-head desk-head--slim">
+  <div class="shell">
+    <div class="desk-head__top">
+      <div>
+        <p class="eyebrow eyebrow--light">Registry desk</p>
+        <h1 class="display display--small">Requests</h1>
+        <p class="desk-head__lead">Verify, close and reconcile. The queue is ordered by urgency, then age.</p>
+      </div>
+      <div class="desk-head__meta">
+        <p class="desk-date">{{ today|dateonly }}</p>
+        <p>{{ summary.open_requests }} open · {{ summary.critical_open }} critical</p>
+      </div>
+    </div>
+    {% set nav_pending = summary.open_requests %}
+    {% include "partials/admin_nav.html" %}
+  </div>
+</section>
+
+<div class="shell admin-shell">
+  <form class="filter-bar" method="get" action="{{ url_for('admin.requests_list') }}" role="search">
+    <div class="filter-bar__field">
+      <label for="f-status">Status</label>
+      <select id="f-status" name="status">
+        <option value="">Any status</option>
+        {% for key, label in statuses.items() %}
+          <option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-urgency">Urgency</label>
+      <select id="f-urgency" name="urgency">
+        <option value="">Any urgency</option>
+        {% for key, meta in urgencies.items() %}
+          <option value="{{ key }}" {% if filters.urgency == key %}selected{% endif %}>{{ meta.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-group">Group</label>
+      <select id="f-group" name="blood_group">
+        <option value="">Any group</option>
+        {% for g in blood_groups %}
+          <option value="{{ g }}" {% if filters.blood_group == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-city">City</label>
+      <select id="f-city" name="city">
+        <option value="">Any city</option>
+        {% for city in city_names %}
+          <option value="{{ city }}" {% if filters.city == city %}selected{% endif %}>{{ city }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__actions">
+      <button class="btn btn--dark btn--small" type="submit">Apply filters</button>
+      <a class="text-link text-link--quiet text-link--small" href="{{ url_for('admin.requests_list') }}">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-summary">
+    <p><strong>{{ summary.total_requests }}</strong> requests · <strong>{{ summary.open_units }}</strong> open units · <strong>{{ summary.fulfilled }}</strong> fulfilled</p>
+    <p class="muted">Showing up to 150 rows. Export the filtered set from Reports.</p>
+  </div>
+
+  <section class="panel panel--table">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">ID / posted</th>
+            <th scope="col">Patient &amp; requester</th>
+            <th scope="col">Need</th>
+            <th scope="col">Hospital</th>
+            <th scope="col">Urgency</th>
+            <th scope="col">Status</th>
+            <th scope="col">Responses</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in requests %}
+            <tr class="{% if r.urgency == 'critical' and r.status in ['pending','verified','matching'] %}row-critical{% endif %}">
+              <td data-label="ID"><span class="mono">#{{ r.id }}</span><span class="table-sub">{{ r.created_at|time_ago }}</span></td>
+              <td data-label="Patient">
+                <a class="table-link" href="{{ url_for('requests.detail', request_id=r.id) }}">{{ r.patient_name }}</a>
+                <span class="table-sub">{{ r.requester_name }}</span>
+              </td>
+              <td data-label="Need"><span class="group-inline">{{ r.blood_group }}</span> <span class="muted">{{ r.units }}u</span></td>
+              <td data-label="Hospital"><span class="cell-clip">{{ r.hospital_name }}</span><span class="table-sub">{{ r.city }}</span></td>
+              <td data-label="Urgency">{{ urgency_badge(r.urgency) }}</td>
+              <td data-label="Status">{{ status_badge(r.status) }}</td>
+              <td data-label="Responses">
+                {% if r.accepted_count %}<span class="read-flag">{{ r.accepted_count }} accepted</span>
+                {% elif r.notified_count %}<span class="muted">{{ r.notified_count }} notified</span>
+                {% else %}<span class="muted">—</span>{% endif %}
+              </td>
+              <td class="table-actions">
+                {% if r.status == 'pending' %}
+                  <form method="post" action="{{ url_for('admin.verify_request', request_id=r.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn--dark btn--tiny" type="submit">Verify</button>
+                  </form>
+                {% endif %}
+                <a class="text-link text-link--small" href="{{ url_for('requests.detail', request_id=r.id) }}">{{ 'Review' if r.status == 'pending' else 'Open' }}</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8"><p class="table-empty">No requests match these filters. Widen them, or clear the dates.</p></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

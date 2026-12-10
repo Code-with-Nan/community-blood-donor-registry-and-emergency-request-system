@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, field_error, error_summary %}
+{% block title %}Register — Rakt Setu{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+<section class="register-shell">
+  <div class="shell register-grid">
+    <div class="register-form-col">
+      <header class="page-head page-head--compact">
+        <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Join the registry</p>
+        <h1 class="display display--small">Two ways in. Both start with a name.</h1>
+        <p class="page-head__lead">Donors join the matched list. Families post a request. You can be both, with one account.</p>
+      </header>
+
+      {{ error_summary(errors) }}
+
+      <form method="post" action="{{ url_for('auth.register') }}" class="form form--wide" data-validate data-role-form novalidate>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+        <fieldset class="field fieldset fieldset--roles">
+          <legend>I’m here to</legend>
+          <div class="role-choice">
+            <label class="role-option">
+              <input type="radio" name="role" value="donor" {% if form.role == 'donor' %}checked{% endif %} data-role-option>
+              <span class="role-option__body">
+                <span class="role-option__top">Give blood <span class="role-option__mark">{{ icon('drop') }}</span></span>
+                <span class="role-option__copy">Join the donor list. You choose whether to accept each ask, and can pause any time.</span>
+              </span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="requester" {% if form.role == 'requester' %}checked{% endif %} data-role-option>
+              <span class="role-option__body">
+                <span class="role-option__top">Find blood <span class="role-option__mark">{{ icon('search') }}</span></span>
+                <span class="role-option__copy">Post a request for a patient. We check it, then ask compatible donors nearby.</span>
+              </span>
+            </label>
+          </div>
+          {{ field_error(errors, 'role') }}
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend><span class="legend-number">01</span> About you</legend>
+          <div class="field-grid">
+            <div class="field field--span2">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="name" value="{{ form.get('name', '') }}" autocomplete="name"
+                     data-required="name" data-min="2" aria-describedby="name-hint">
+              <p class="field-hint" id="name-hint">Shown to a requester only after you accept a request.</p>
+              {{ field_error(errors, 'name') }}
+            </div>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" autocomplete="email" inputmode="email"
+                     data-required="email" aria-describedby="email-hint">
+              <p class="field-hint" id="email-hint">Used for sign-in and match alerts.</p>
+              {{ field_error(errors, 'email') }}
+            </div>
+            <div class="field">
+              <label for="phone">Mobile number</label>
+              <input type="tel" id="phone" name="phone" value="{{ form.get('phone', '') }}" autocomplete="tel" inputmode="tel"
+                     placeholder="98765 43210" data-required="phone" aria-describedby="phone-hint">
+              <p class="field-hint" id="phone-hint">Indian mobile, with or without +91.</p>
+              {{ field_error(errors, 'phone') }}
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" autocomplete="new-password"
+                     data-required="password" data-min="8" data-password aria-describedby="password-hint">
+              <p class="field-hint" id="password-hint">8+ characters, including a number.</p>
+              {{ field_error(errors, 'password') }}
+            </div>
+            <div class="field">
+              <label for="confirm_password">Repeat password</label>
+              <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password"
+                     data-required="confirm_password" data-match="password">
+              {{ field_error(errors, 'confirm_password') }}
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset donor-fields" data-donor-fields {% if form.role != 'donor' %}hidden{% endif %}>
+          <legend><span class="legend-number">02</span> Your donor profile</legend>
+          <p class="fieldset__intro">These details let us ask you only when the group, city and cooldown fit. A coordinator checks them before you appear in a match.</p>
+
+          <div class="field">
+            <span class="field-label" id="blood-group-label">Blood group</span>
+            <div class="segmented segmented--blood" role="group" aria-labelledby="blood-group-label">
+              {% for group in blood_groups %}
+                <label class="segment">
+                  <input type="radio" name="blood_group" value="{{ group }}" {% if form.get('blood_group') == group %}checked{% endif %} data-required-when-donor>
+                  <span>{{ group }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {{ field_error(errors, 'blood_group') }}
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="date_of_birth">Date of birth</label>
+              <input type="date" id="date_of_birth" name="date_of_birth" value="{{ form.get('date_of_birth', '') }}"
+                     autocomplete="bday" data-required-when-donor>
+              <p class="field-hint">Donors must be 18–65.</p>
+              {{ field_error(errors, 'date_of_birth') }}
+            </div>
+            <div class="field">
+              <label for="weight_kg">Weight (kg)</label>
+              <input type="number" id="weight_kg" name="weight_kg" value="{{ form.get('weight_kg', '') }}"
+                     min="50" max="250" step="0.5" inputmode="decimal" data-required-when-donor>
+              <p class="field-hint">Minimum 50 kg for whole blood.</p>
+              {{ field_error(errors, 'weight_kg') }}
+            </div>
+            <div class="field">
+              <label for="city">City you can donate in</label>
+              <select id="city" name="city" data-required-when-donor>
+                <option value="">Choose a city</option>
+                {% for name in city_names %}
+                  <option value="{{ name }}" {% if form.get('city') == name %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+              </select>
+              {{ field_error(errors, 'city') }}
+            </div>
+            <div class="field">
+              <label for="area">Locality <span class="label-note">(optional)</span></label>
+              <input type="text" id="area" name="area" value="{{ form.get('area', '') }}" placeholder="e.g. Jayanagar"
+                     maxlength="120" data-required-when-donor>
+              <p class="field-hint">Helps us show a realistic distance.</p>
+              {{ field_error(errors, 'area') }}
+            </div>
+          </div>
+
+          <label class="checkline">
+            <input type="checkbox" name="availability" value="1" {% if form.get('availability', '1') %}checked{% endif %}>
+            <span>I’m available to donate in the next few weeks.</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="fieldset fieldset--consent">
+          <legend><span class="legend-number">03</span> The honest bit</legend>
+          <label class="checkline checkline--top">
+            <input type="checkbox" name="consent" value="1" {% if form.get('consent') %}checked{% endif %} data-required="consent">
+            <span>I understand Rakt Setu is a student-run community registry, not a blood bank or emergency service. My contact details are shared only with a requester after I accept a request, and I can ask for my profile to be removed at any time.</span>
+          </label>
+          {{ field_error(errors, 'consent') }}
+        </fieldset>
+
+        <div class="form-actions form-actions--stack">
+          <button class="btn btn--red btn--large" type="submit">Create my account {{ icon('arrow') }}</button>
+          <p class="form-fineprint">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>. By joining you agree to be contacted about blood requests, not marketing.</p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="register-aside">
+      <div class="aside-sticky">
+        <p class="eyebrow">What we ask, and why</p>
+        <dl class="reason-list">
+          <div>
+            <dt>Blood group</dt>
+            <dd>Matching starts here. If it is wrong, a donor gets asked for a patient they cannot help.</dd>
+          </div>
+          <div>
+            <dt>City and locality</dt>
+            <dd>We show a rough distance, never a live location. Donors are not tracked.</dd>
+          </div>
+          <div>
+            <dt>Date of last donation</dt>
+            <dd>The 90-day cooldown is a safety rule. We would rather miss a match than ask too soon.</dd>
+          </div>
+          <div>
+            <dt>Weight and age</dt>
+            <dd>Basic eligibility for whole-blood donation. A coordinator still confirms it at the blood bank.</dd>
+          </div>
+        </dl>
+        <div class="aside-note">
+          <span class="aside-note__mark">{{ icon('shield') }}</span>
+          <p><strong>Your number is not public.</strong> The Find donors page shows initials only. Contact is shared after you say yes.</p>
+        </div>
+        <p class="aside-quiet">Questions before joining? Write to <a href="mailto:hello@raktsetu.in">hello@raktsetu.in</a>. A person replies, usually within a day.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

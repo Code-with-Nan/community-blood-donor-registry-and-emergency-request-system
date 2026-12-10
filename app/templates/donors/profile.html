@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, field_error, error_summary %}
+{% block title %}Your donor profile — Rakt Setu{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
+{% block content %}
+<section class="page-head page-head--ruled">
+  <div class="shell page-head__inner">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Donor profile</p>
+      <h1 class="display display--small">The details behind the match.</h1>
+      <p class="page-head__lead">Only the registry desk and a requester you accept will see your full name and number. The public list shows initials.</p>
+    </div>
+    <div class="page-head__actions">
+      <a class="btn btn--ghost btn--small" href="{{ url_for('donors.dashboard') }}">Back to dashboard</a>
+    </div>
+  </div>
+</section>
+
+<div class="shell profile-grid">
+  <div class="profile-form-col">
+    {{ error_summary(errors) }}
+    <form method="post" action="{{ url_for('donors.profile') }}" class="form form--wide" data-validate novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <fieldset class="fieldset">
+        <legend><span class="legend-number">01</span> Contact</legend>
+        <div class="field-grid">
+          <div class="field field--span2">
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name" value="{{ donor.name if donor.name is defined else current_user.name }}" autocomplete="name" data-required="name" data-min="2">
+            {{ field_error(errors, 'name') }}
+          </div>
+          <div class="field">
+            <label for="phone">Mobile number</label>
+            <input type="tel" id="phone" name="phone" value="{{ donor.phone }}" autocomplete="tel" inputmode="tel" data-required="phone">
+            {{ field_error(errors, 'phone') }}
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" id="email" value="{{ current_user.email }}" readonly aria-describedby="email-readonly">
+            <p class="field-hint" id="email-readonly">Email changes go through the registry desk.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend><span class="legend-number">02</span> Donor details</legend>
+        <div class="field">
+          <span class="field-label" id="blood-group-label">Blood group</span>
+          <div class="segmented segmented--blood" role="group" aria-labelledby="blood-group-label">
+            {% for group in blood_groups %}
+              <label class="segment">
+                <input type="radio" name="blood_group" value="{{ group }}" {% if donor.blood_group == group %}checked{% endif %}>
+                <span>{{ group }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <p class="field-hint">If this was entered wrongly, correct it now. It changes every future match.</p>
+          {{ field_error(errors, 'blood_group') }}
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="date_of_birth">Date of birth</label>
+            <input type="date" id="date_of_birth" name="date_of_birth" value="{{ donor.date_of_birth|date_input }}" data-required="date_of_birth">
+            {{ field_error(errors, 'date_of_birth') }}
+          </div>
+          <div class="field">
+            <label for="weight_kg">Weight (kg)</label>
+            <input type="number" id="weight_kg" name="weight_kg" value="{{ donor.weight_kg if donor.weight_kg is not none else '' }}" min="50" max="250" step="0.5" inputmode="decimal" data-required="weight_kg">
+            {{ field_error(errors, 'weight_kg') }}
+          </div>
+          <div class="field">
+            <label for="city">City</label>
+            <select id="city" name="city" data-required="city">
+              {% for name in city_names %}
+                <option value="{{ name }}" {% if donor.city == name %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+            {{ field_error(errors, 'city') }}
+          </div>
+          <div class="field">
+            <label for="area">Locality <span class="label-note">(optional)</span></label>
+            <input type="text" id="area" name="area" value="{{ donor.area or '' }}" maxlength="120" placeholder="e.g. Malleshwaram">
+            {{ field_error(errors, 'area') }}
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button class="btn btn--red" type="submit">Save changes</button>
+        <a class="text-link text-link--quiet" href="{{ url_for('donors.dashboard') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <aside class="profile-aside">
+    <section class="side-panel eligibility-panel">
+      <p class="panel__kicker">Eligibility</p>
+      {% if eligibility.eligible %}
+        <p class="eligibility-state eligibility-state--ok">{{ icon('check') }} Eligible now</p>
+        <p class="side-panel__note">{% if eligibility.last_donation_date %}Last donation {{ eligibility.last_donation_date|dateonly }}.{% else %}No donation on record yet.{% endif %} The registry still confirms eligibility with the blood bank on the day.</p>
+      {% else %}
+        <p class="eligibility-state eligibility-state--wait">{{ icon('clock') }} Eligible {{ eligibility.next_eligible|dateonly }}</p>
+        <p class="side-panel__note">{{ eligibility.days_remaining }} days left in the 90-day cooldown after your {{ eligibility.last_donation_date|dateonly }} donation.</p>
+      {% endif %}
+    </section>
+
+    <section class="side-panel">
+      <p class="panel__kicker">What the public sees</p>
+      <div class="public-preview">
+        <span class="avatar avatar--lg">{{ current_user.name|initial }}</span>
+        <div>
+          <p class="public-preview__name">{{ current_user.name|masked_name }}</p>
+          <p class="public-preview__meta">{{ donor.blood_group }} · {{ donor.city }}</p>
+          <p class="verified-tag">{{ icon('shield') }} {{ 'Verified donor' if donor.verified else 'Pending verification' }}</p>
+        </div>
+      </div>
+      <p class="side-panel__note">No phone number, email, full surname or exact location. Ever.</p>
+    </section>
+
+    <section class="side-panel side-panel--quiet">
+      <p class="panel__kicker">Donation record</p>
+      <p class="side-panel__note">Last donation: <strong>{{ donor.last_donation_date|dateonly if donor.last_donation_date else 'none recorded' }}</strong></p>
+      <p class="side-panel__note">Total recorded: <strong>{{ donor.total_donations }}</strong></p>
+      <p class="side-panel__note">Donation history is written by the registry desk after a request is fulfilled, not self-reported.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

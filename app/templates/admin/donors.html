@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, empty_state %}
+{% block title %}Donors — Registry desk{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% block content %}
+<section class="desk-head desk-head--slim">
+  <div class="shell">
+    <div class="desk-head__top">
+      <div>
+        <p class="eyebrow eyebrow--light">Registry desk</p>
+        <h1 class="display display--small">Donors</h1>
+        <p class="desk-head__lead">{{ verified_total }} verified of {{ total }} on the list. Check a donor’s group, city and history before switching verification on.</p>
+      </div>
+      <div class="desk-head__meta">
+        <p class="desk-date">{{ today|dateonly }}</p>
+        <p>{{ total - verified_total }} unverified</p>
+      </div>
+    </div>
+    {% include "partials/admin_nav.html" %}
+  </div>
+</section>
+
+<div class="shell admin-shell">
+  <form class="filter-bar" method="get" action="{{ url_for('admin.donors') }}" role="search">
+    <div class="filter-bar__field filter-bar__field--grow">
+      <label for="q">Search</label>
+      <input type="search" id="q" name="q" value="{{ q }}" placeholder="Name, email or locality">
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-group">Group</label>
+      <select id="f-group" name="blood_group">
+        <option value="">Any group</option>
+        {% for g in blood_groups %}
+          <option value="{{ g }}" {% if group == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-city">City</label>
+      <select id="f-city" name="city">
+        <option value="">Any city</option>
+        {% for city_name in city_names %}
+          <option value="{{ city_name }}" {% if city == city_name %}selected{% endif %}>{{ city_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label for="f-state">State</label>
+      <select id="f-state" name="state">
+        <option value="">All</option>
+        <option value="verified" {% if state == 'verified' %}selected{% endif %}>Verified</option>
+        <option value="unverified" {% if state == 'unverified' %}selected{% endif %}>Unverified</option>
+        <option value="available" {% if state == 'available' %}selected{% endif %}>Available</option>
+      </select>
+    </div>
+    <div class="filter-bar__actions">
+      <button class="btn btn--dark btn--small" type="submit">Apply</button>
+      <a class="text-link text-link--quiet text-link--small" href="{{ url_for('admin.donors') }}">Reset</a>
+    </div>
+  </form>
+
+  <section class="panel panel--table">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Donor</th>
+            <th scope="col">Group</th>
+            <th scope="col">City</th>
+            <th scope="col">Availability</th>
+            <th scope="col">Last donation</th>
+            <th scope="col">Record</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in donors %}
+            <tr>
+              <td data-label="Donor">
+                <span class="table-person"><span class="avatar avatar--sm">{{ d.name|initial }}</span><span><a class="table-link" href="mailto:{{ d.email }}">{{ d.name }}</a><span class="table-sub">{{ d.email }}</span></span></span>
+              </td>
+              <td data-label="Group"><span class="group-inline">{{ d.blood_group }}</span></td>
+              <td data-label="City">{{ d.city }}<span class="table-sub">{{ d.area or '—' }}</span></td>
+              <td data-label="Availability">
+                {% if not d.is_active %}<span class="read-flag read-flag--bad">Account paused</span>
+                {% elif d.availability %}<span class="read-flag">Available</span>
+                {% else %}<span class="muted">Paused</span>{% endif %}
+              </td>
+              <td data-label="Last donation">
+                {% if d.last_donation_date %}{{ d.last_donation_date|dateonly }}<span class="table-sub">{{ 'Eligible' if d.eligible else 'In cooldown' }}</span>{% else %}<span class="muted">None</span>{% endif %}
+              </td>
+              <td data-label="Record">{{ d.total_donations }} donations<span class="table-sub">{{ d.asks }} asks</span></td>
+              <td data-label="Status">
+                {% if d.verified %}<span class="verified-tag">{{ icon('check') }} Verified</span>
+                {% else %}<span class="pending-tag">{{ icon('clock') }} Pending</span>{% endif %}
+              </td>
+              <td class="table-actions">
+                <form method="post" action="{{ url_for('admin.verify_donor', donor_id=d.id) }}">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn--tiny {{ 'btn--ghost' if d.verified else 'btn--dark' }}" type="submit">{{ 'Unverify' if d.verified else 'Verify' }}</button>
+                </form>
+                <a class="text-link text-link--small" href="tel:{{ d.phone }}">Call</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8"><p class="table-empty">No donors match this filter. Try clearing the search or state.</p></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

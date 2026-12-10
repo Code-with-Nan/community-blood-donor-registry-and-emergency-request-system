@@ -1,0 +1,9 @@
+{% from "partials/ui.html" import icon %}
+<nav class="desk-nav" aria-label="Registry desk">
+  <a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>Overview</a>
+  <a href="{{ url_for('admin.requests_list') }}" {% if request.endpoint in ['admin.requests_list', 'admin.requests'] %}aria-current="page"{% endif %}>Requests{% if nav_pending %}<span class="desk-nav__count">{{ nav_pending }}</span>{% endif %}</a>
+  <a href="{{ url_for('admin.donors') }}" {% if request.endpoint == 'admin.donors' %}aria-current="page"{% endif %}>Donors</a>
+  <a href="{{ url_for('admin.users') }}" {% if request.endpoint == 'admin.users' %}aria-current="page"{% endif %}>People</a>
+  <a href="{{ url_for('admin.reports_view') }}" {% if request.endpoint == 'admin.reports_view' %}aria-current="page"{% endif %}>Reports</a>
+  <a href="{{ url_for('admin.audit') }}" {% if request.endpoint == 'admin.audit' %}aria-current="page"{% endif %}>Audit log</a>
+</nav>

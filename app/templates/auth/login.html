@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon %}
+{% block title %}Sign in — Rakt Setu{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-aside">
+    <div class="auth-aside__inner">
+      <p class="eyebrow eyebrow--light">The registry desk</p>
+      <h1 class="display display--small">A list is only useful if it is <em>true.</em></h1>
+      <p class="auth-aside__lead">Every donor is checked by a person. Every request is confirmed with the hospital. That is slower than a group chat, and the reason it works.</p>
+      <ul class="auth-facts">
+        <li><span>01</span> A 90-day cooldown is enforced, not suggested.</li>
+        <li><span>02</span> Phone numbers stay hidden until a donor accepts.</li>
+        <li><span>03</span> Donors can pause the list without deleting anything.</li>
+      </ul>
+      <p class="auth-aside__foot">In an emergency, call <a href="tel:112">112</a>. Rakt Setu is not an ambulance service.</p>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-panel__inner">
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Welcome back</p>
+      <h2 class="headline headline--sm">Sign in to the registry.</h2>
+      <p class="form-intro">Donors land on their dashboard. Families land on their requests. The desk lands on the queue.</p>
+
+      {% if error %}
+        <div class="form-alert" role="alert">{{ icon('alert') }}<p>{{ error }}</p></div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.login', next=next_url or none) }}" class="form" data-validate novalidate>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" inputmode="email"
+                 data-required="email" aria-describedby="email-hint">
+          <p class="field-hint" id="email-hint">The address you registered with.</p>
+          <p class="field-error" data-error-for="email" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="field__label-row">
+            <label for="password">Password</label>
+            <button type="button" class="text-button" data-toggle-password aria-controls="password">Show</button>
+          </div>
+          <input type="password" id="password" name="password" autocomplete="current-password"
+                 data-required="password" aria-describedby="password-hint">
+          <p class="field-hint" id="password-hint">At least 8 characters, with a number.</p>
+          <p class="field-error" data-error-for="password" hidden></p>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn--red" type="submit">Sign in {{ icon('arrow') }}</button>
+          <a class="text-link text-link--quiet" href="{{ url_for('auth.register') }}">New here? Register</a>
+        </div>
+      </form>
+
+      <div class="form-afternote">
+        <p><strong>Locked out?</strong> For security, five failed attempts pause sign-in from this device for 15 minutes. Write to <a href="mailto:hello@raktsetu.in">hello@raktsetu.in</a> if it keeps happening.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

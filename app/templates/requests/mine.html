@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, status_badge, urgency_badge, empty_state %}
+{% block title %}My requests — Rakt Setu{% endblock %}
+{% block body_class %}page-requests-mine{% endblock %}
+{% block content %}
+<section class="page-head page-head--ruled">
+  <div class="shell page-head__inner">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Requests you posted</p>
+      <h1 class="display display--small">The requests you’re carrying.</h1>
+      <p class="page-head__lead">Status changes as the registry verifies, donors respond and the hospital confirms. Refreshing is optional — open a request to see it update itself.</p>
+    </div>
+    <div class="page-head__actions">
+      <a class="btn btn--red btn--small" href="{{ url_for('requests.new') }}">Post a request {{ icon('plus') }}</a>
+    </div>
+  </div>
+</section>
+
+<div class="shell mine-shell">
+  <div class="mine-stats">
+    <div><span class="mine-stats__value">{{ requests|length }}</span><span class="mine-stats__label">requests posted</span></div>
+    <div><span class="mine-stats__value">{{ open_count }}</span><span class="mine-stats__label">still open</span></div>
+    <div><span class="mine-stats__value">{{ accepted_total }}</span><span class="mine-stats__label">donors accepted</span></div>
+  </div>
+
+  {% if requests %}
+    {% set open_rows = requests|selectattr('status', 'in', open_statuses)|list %}
+    {% set closed_rows = requests|rejectattr('status', 'in', open_statuses)|list %}
+
+    <section class="panel" aria-labelledby="open-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">Open</p>
+          <h2 id="open-title">In motion</h2>
+        </div>
+        <span class="count-badge">{{ open_rows|length }}</span>
+      </header>
+      {% if open_rows %}
+        <ul class="request-rows">
+          {% for r in open_rows %}
+            <li class="request-row request-row--{{ r.urgency }}">
+              <a class="request-row__link" href="{{ url_for('requests.detail', request_id=r.id) }}" aria-label="Open request for {{ r.patient_name }}">
+                <span class="blood-group blood-group--lg">{{ r.blood_group }}</span>
+                <span class="request-row__main">
+                  <span class="request-row__title">{{ r.patient_name }} <small>{{ r.units }} unit{{ 's' if r.units != 1 }}</small></span>
+                  <span class="request-row__place">{{ r.hospital_name }}, {{ r.city }}</span>
+                  <span class="request-row__meta">Posted {{ r.created_at|time_ago }}{% if r.accepted_count %} · <strong>{{ r.accepted_count }} accepted</strong>{% elif r.notified_count %} · {{ r.notified_count }} donor{{ 's' if r.notified_count != 1 }} notified{% endif %}</span>
+                </span>
+                <span class="request-row__state">
+                  {{ urgency_badge(r.urgency) }}
+                  {{ status_badge(r.status) }}
+                </span>
+                <span class="request-row__arrow">{{ icon('arrow') }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="panel__empty-line">Nothing open. Every request you posted has been closed or fulfilled.</p>
+      {% endif %}
+    </section>
+
+    {% if closed_rows %}
+      <section class="panel" aria-labelledby="closed-title">
+        <header class="panel__head">
+          <div>
+            <p class="panel__kicker">Closed</p>
+            <h2 id="closed-title">The record</h2>
+          </div>
+          <span class="count-badge count-badge--sm">{{ closed_rows|length }}</span>
+        </header>
+        <ul class="request-rows request-rows--closed">
+          {% for r in closed_rows %}
+            <li class="request-row request-row--closed">
+              <a class="request-row__link" href="{{ url_for('requests.detail', request_id=r.id) }}">
+                <span class="blood-group">{{ r.blood_group }}</span>
+                <span class="request-row__main">
+                  <span class="request-row__title">{{ r.patient_name }} <small>{{ r.city }}</small></span>
+                  <span class="request-row__meta">Posted {{ r.created_at|short_date }}{% if r.fulfilled_at %} · fulfilled {{ r.fulfilled_at|short_date }}{% endif %}</span>
+                </span>
+                <span class="request-row__state">{{ status_badge(r.status) }}</span>
+                <span class="request-row__arrow">{{ icon('arrow') }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  {% else %}
+    <div class="panel">
+      {{ empty_state('clipboard', 'No requests under your name yet.', 'If a patient needs blood, post the hospital’s details here. A coordinator will check it before asking donors. If you’re here to give instead, the donor registry is the other door.', url_for('requests.new'), 'Post a request') }}
+    </div>
+  {% endif %}
+
+  <div class="mine-footnote">
+    <p>{{ icon('info') }} Need to close a request? Open it and use “Close request”. Accepted donors are told not to travel.</p>
+    <p>{{ icon('shield') }} Your contact number is only visible to donors who accept, and to the registry desk.</p>
+  </div>
+</div>
+{% endblock %}

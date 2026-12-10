@@ -1,0 +1,66 @@
+{% macro icon(name, cls='') -%}
+<svg class="icon {{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro field_error(errors, name) -%}
+  {% if errors and errors.get(name) %}
+    <p class="field-error" id="{{ name }}-error">{{ icon('alert') }}<span>{{ errors[name] }}</span></p>
+  {% endif %}
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+<span class="status status--{{ status }}">{{ status|status_label }}</span>
+{%- endmacro %}
+
+{% macro urgency_badge(urgency) -%}
+<span class="urgency urgency--{{ urgency }}">{{ urgency|urgency_label }}</span>
+{%- endmacro %}
+
+{% macro blood_group(value, size='') -%}
+<span class="blood-group {{ size }}" aria-label="Blood group {{ value }}">{{ value }}</span>
+{%- endmacro %}
+
+{% macro error_summary(errors) -%}
+  {% if errors %}
+    <div class="form-summary" role="alert" tabindex="-1" data-form-summary>
+      <p class="form-summary__title">{{ icon('alert') }} There {{ 'is one thing' if errors|length == 1 else 'are a few things' }} to fix</p>
+      <ul>
+        {% for key, message in errors.items() %}
+          <li><a href="#{{ key }}">{{ message }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro empty_state(icon_name, title, copy, href='', label='') -%}
+<div class="empty-state">
+  <span class="empty-state__mark">{{ icon(icon_name) }}</span>
+  <h3>{{ title }}</h3>
+  <p>{{ copy }}</p>
+  {% if href %}<a class="text-link" href="{{ href }}">{{ label }} {{ icon('arrow') }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro availability_toggle(available, next_url='') -%}
+<form method="post" action="{{ url_for('donors.toggle_availability') }}" class="availability-form" data-autosubmit>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next_url or request.path }}">
+  <label class="switch">
+    <input type="checkbox" name="availability" value="on" {% if available %}checked{% endif %} data-switch>
+    <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+    <span class="switch__label">
+      <strong>{{ 'Available to donate' if available else 'Paused' }}</strong>
+      <small>{{ 'You may be matched to new requests.' if available else 'You will not be matched.' }}</small>
+    </span>
+  </label>
+  <noscript><button class="btn btn--ghost btn--small" type="submit">Save availability</button></noscript>
+</form>
+{%- endmacro %}
+
+{% macro requirement_row(label, value, tone='') -%}
+<div class="meta-row {{ tone }}">
+  <span class="meta-row__label">{{ label }}</span>
+  <span class="meta-row__value">{{ value }}</span>
+</div>
+{%- endmacro %}

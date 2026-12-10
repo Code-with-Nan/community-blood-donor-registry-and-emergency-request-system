@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, status_badge, urgency_badge, empty_state %}
+{% block title %}Registry desk — Rakt Setu{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% block content %}
+<section class="desk-head">
+  <div class="shell">
+    <div class="desk-head__top">
+      <div>
+        <p class="eyebrow eyebrow--light"><span class="eyebrow__rule" aria-hidden="true"></span> Registry desk</p>
+        <h1 class="display display--small">Good {{ 'morning' if now_hour is not defined or now_hour < 12 else ('afternoon' if now_hour < 17 else 'evening') }}, {{ current_user.name|first_name }}.</h1>
+        <p class="desk-head__lead">{{ stats.pending_requests }} request{{ 's' if stats.pending_requests != 1 }} waiting on verification. {{ stats.open_requests }} open in total.</p>
+      </div>
+      <div class="desk-head__meta">
+        <p class="desk-date">{{ today|dateonly }}</p>
+        <p>Signed in as registry desk</p>
+        <a class="text-link text-link--light text-link--small" href="{{ url_for('admin.reports_view') }}">Open reports {{ icon('arrow') }}</a>
+      </div>
+    </div>
+    {% set nav_pending = stats.pending_requests %}
+    {% include "partials/admin_nav.html" %}
+  </div>
+</section>
+
+<div class="shell admin-shell">
+  <section class="admin-stats" aria-label="Registry statistics">
+    <div class="admin-stat">
+      <span class="admin-stat__label">Open requests</span>
+      <span class="admin-stat__value">{{ stats.open_requests }}</span>
+      <span class="admin-stat__note">{{ stats.critical_open }} marked critical</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat__label">Active donors</span>
+      <span class="admin-stat__value">{{ stats.active_donors }}</span>
+      <span class="admin-stat__note">of {{ stats.verified_donors }} verified</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat__label">Fulfilment rate</span>
+      <span class="admin-stat__value">{{ stats.fulfilment_rate }}%</span>
+      <span class="admin-stat__note">of closed requests</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat__label">Awaiting a human</span>
+      <span class="admin-stat__value">{{ stats.pending_requests }}</span>
+      <span class="admin-stat__note">verification queue</span>
+    </div>
+  </section>
+
+  <div class="admin-grid">
+    <section class="panel" aria-labelledby="queue-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">Queue</p>
+          <h2 id="queue-title">Requests waiting on verification</h2>
+        </div>
+        <a class="text-link text-link--small" href="{{ url_for('admin.requests_list', status='pending') }}">All pending {{ icon('arrow') }}</a>
+      </header>
+      {% if queue %}
+        <div class="table-wrap">
+          <table class="data-table data-table--compact">
+            <thead>
+              <tr><th scope="col">Request</th><th scope="col">Need</th><th scope="col">Urgency</th><th scope="col">Posted</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              {% for r in queue %}
+                <tr>
+                  <td data-label="Request">
+                    <a class="table-link" href="{{ url_for('requests.detail', request_id=r.id) }}">{{ r.patient_name }}</a>
+                    <span class="table-sub">{{ r.hospital_name }}, {{ r.city }} · {{ r.requester_name }}</span>
+                  </td>
+                  <td data-label="Need"><span class="group-inline">{{ r.blood_group }}</span> {{ r.units }}u</td>
+                  <td data-label="Urgency">{{ urgency_badge(r.urgency) }}</td>
+                  <td data-label="Posted" class="muted">{{ r.created_at|time_ago }}</td>
+                  <td class="table-actions">
+                    <form method="post" action="{{ url_for('admin.verify_request', request_id=r.id) }}">
+                      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn--dark btn--tiny" type="submit">Verify</button>
+                    </form>
+                    <a class="text-link text-link--small" href="{{ url_for('requests.detail', request_id=r.id) }}">Review</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {{ empty_state('check', 'Queue clear.', 'Nothing is waiting on a human right now. New requests will appear here and in your notifications.', url_for('admin.requests_list'), 'Open all requests') }}
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="accepted-title">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker">Response ledger</p>
+          <h2 id="accepted-title">Recent acceptances</h2>
+        </div>
+      </header>
+      {% if accepted %}
+        <ul class="ledger-feed">
+          {% for a in accepted %}
+            <li>
+              <span class="avatar avatar--sm">{{ a.donor_name|initial }}</span>
+              <div>
+                <p><a class="table-link" href="{{ url_for('requests.detail', request_id=a.request_id) }}">{{ a.donor_name }}</a> accepted {{ a.blood_group }}</p>
+                <span>{{ a.hospital_name }}, {{ a.city }} · {{ a.responded_at|time_ago }}</span>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="panel__empty-line">No acceptances yet. When a donor says yes, it appears here first.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="demand-title">
+    <header class="panel__head">
+      <div>
+        <p class="panel__kicker">Demand vs supply</p>
+        <h2 id="demand-title">Open units against available donors</h2>
+      </div>
+      <span class="panel__aside">Supply counts verified, available, eligible donors</span>
+    </header>
+    <div class="demand-grid">
+      <div class="table-wrap">
+        <table class="data-table demand-table">
+          <thead>
+            <tr><th scope="col">Group</th><th scope="col">Open units</th><th scope="col" class="demand-table__barcol">Demand</th><th scope="col">Donors</th><th scope="col" class="demand-table__barcol">Supply</th><th scope="col">Read</th></tr>
+          </thead>
+          <tbody>
+            {% for g in groups %}
+              <tr>
+                <th scope="row"><span class="group-inline">{{ g.blood_group }}</span></th>
+                <td data-label="Open units">{{ g.open_units }}</td>
+                <td class="demand-table__barcol"><span class="mini-bar mini-bar--demand" style="width: {{ (g.open_units / max_group * 100)|round }}%"></span></td>
+                <td data-label="Donors">{{ g.donors }}</td>
+                <td class="demand-table__barcol"><span class="mini-bar mini-bar--supply" style="width: {{ (g.donors / max_group * 100)|round }}%"></span></td>
+                <td data-label="Read">
+                  {% if g.open_units and g.donors == 0 %}<span class="read-flag read-flag--bad">No cover</span>
+                  {% elif g.open_units > g.donors %}<span class="read-flag read-flag--warn">Thin</span>
+                  {% elif g.donors %}<span class="read-flag">Covered</span>
+                  {% else %}<span class="muted">—</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="city-mini">
+        <h3>By city</h3>
+        <ul class="city-mini__list">
+          {% for c in cities %}
+            <li>
+              <span>{{ c.city }}</span>
+              <span><strong>{{ c.open_requests }}</strong> open · {{ c.donors }} donors</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <a class="text-link text-link--small" href="{{ url_for('admin.reports_view') }}">Full report {{ icon('arrow') }}</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="admin-quick">
+    <a class="quick-link" href="{{ url_for('admin.requests_list', status='pending') }}">{{ icon('clipboard') }}<span>Verification queue<small>{{ stats.pending_requests }} waiting</small></span>{{ icon('arrow') }}</a>
+    <a class="quick-link" href="{{ url_for('admin.donors', state='unverified') }}">{{ icon('users') }}<span>Unverified donors<small>Check before matching</small></span>{{ icon('arrow') }}</a>
+    <a class="quick-link" href="{{ url_for('admin.reports_view') }}">{{ icon('download') }}<span>Reports &amp; CSV<small>Filter, export, print</small></span>{{ icon('arrow') }}</a>
+    <a class="quick-link" href="{{ url_for('admin.audit') }}">{{ icon('activity') }}<span>Audit log<small>Every desk action</small></span>{{ icon('arrow') }}</a>
+  </div>
+</div>
+{% endblock %}

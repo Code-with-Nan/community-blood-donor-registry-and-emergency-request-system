@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, blood_group, urgency_badge %}
+
+{% block title %}Rakt Setu — the nearest match is often a neighbour{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="shell hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> A community blood registry</p>
+      <h1 class="display">The nearest match<br>is often a <em>neighbour.</em></h1>
+      <p class="hero__callout">Need O-negative in Mysuru tonight? Start here.</p>
+      <p class="hero__body">Rakt Setu keeps a checked list of donors across six Indian cities, with the one detail that matters at 11pm: who is free to give, and how far away they are.</p>
+      <div class="hero__actions">
+        <a class="btn btn--red" href="{{ url_for('requests.new') }}">Post an emergency request {{ icon('arrow') }}</a>
+        <a class="btn btn--outline" href="{{ url_for('auth.register') }}">Join as a donor</a>
+      </div>
+      <p class="hero__trust">{{ icon('shield') }} A person checks every request before donors are contacted. Phone numbers stay private until a donor accepts.</p>
+    </div>
+
+    <aside class="ledger" aria-labelledby="ledger-title">
+      <div class="ledger__top">
+        <h2 id="ledger-title">Open requests</h2>
+        <span class="live-tag"><span class="live-dot" aria-hidden="true"></span> Live</span>
+      </div>
+      <p class="ledger__stamp">Verified and waiting · {{ now|dt('%d %b, %-I:%M %p') }}</p>
+
+      {% if recent_requests %}
+        <ul class="ledger__list">
+          {% for r in recent_requests %}
+            <li class="ledger-row">
+              {{ blood_group(r.blood_group) }}
+              <div class="ledger-row__main">
+                <p class="ledger-row__patient">{{ r.patient_name|masked_name }} <span>{{ r.units }} unit{{ 's' if r.units != 1 }}</span></p>
+                <p class="ledger-row__place">{{ r.hospital_name }}, {{ r.city }}</p>
+              </div>
+              <div class="ledger-row__meta">
+                {{ urgency_badge(r.urgency) }}
+                <time datetime="{{ r.created_at.isoformat() }}">{{ r.created_at|time_ago }}</time>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="ledger__empty">
+          <p>Nothing open this minute.</p>
+          <span>That is the outcome we want. New requests appear here once they’re checked.</span>
+        </div>
+      {% endif %}
+
+      <div class="ledger__foot">
+        <span>Names shortened for privacy.</span>
+        <a href="{{ url_for('main.find_donors') }}">See the donor list {{ icon('arrow-up') }}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="stats-band" aria-label="Registry at a glance">
+  <div class="shell stats-band__inner">
+    <div class="stat">
+      <span class="stat__value">{{ counts.verified_donors }}</span>
+      <span class="stat__label">verified donors on the list</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{{ counts.active_donors }}</span>
+      <span class="stat__label">available and past cooldown</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{{ counts.cities_covered }}</span>
+      <span class="stat__label">cities covered by the desk</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{{ fulfilled }}</span>
+      <span class="stat__label">requests marked fulfilled</span>
+    </div>
+  </div>
+</section>
+
+<section class="section section--steps">
+  <div class="shell">
+    <div class="split-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> How a request moves</p>
+        <h2 class="headline">Three people between a request and a transfusion.</h2>
+      </div>
+      <p class="split-head__note">No algorithms deciding who lives. A coordinator checks the hospital, a matching list is drawn up, and donors choose for themselves whether they can travel.</p>
+    </div>
+
+    <ol class="process-list">
+      <li class="process-item">
+        <span class="process-item__number">01</span>
+        <div class="process-item__body">
+          <h3>Tell us the facts</h3>
+          <p>Blood group, units, hospital, city and a number that will be answered. The form takes about two minutes. You don’t need an account with the hospital.</p>
+        </div>
+        <span class="process-item__tag">Requester</span>
+      </li>
+      <li class="process-item">
+        <span class="process-item__number">02</span>
+        <div class="process-item__body">
+          <h3>A person checks it</h3>
+          <p>We call the hospital blood bank to confirm the request is real. This is the step that keeps the registry from becoming another forwarded message.</p>
+        </div>
+        <span class="process-item__tag">Registry desk</span>
+      </li>
+      <li class="process-item">
+        <span class="process-item__number">03</span>
+        <div class="process-item__body">
+          <h3>The closest compatible donors are asked</h3>
+          <p>Blood group, the 90-day cooldown, recent asks and distance decide the order. Donors get an in-app alert, email and SMS, then accept or decline in one tap.</p>
+        </div>
+        <span class="process-item__tag">Matching</span>
+      </li>
+      <li class="process-item">
+        <span class="process-item__number">04</span>
+        <div class="process-item__body">
+          <h3>You speak to each other</h3>
+          <p>Contact details are shared only after a donor accepts. The family and donor arrange the visit directly; the registry stays out of the way.</p>
+        </div>
+        <span class="process-item__tag">Donor + family</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--paper-deep">
+  <div class="shell compat-grid">
+    <div class="compat-copy">
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> The part people get wrong</p>
+      <h2 class="headline">“O-negative is universal” is only half the sentence.</h2>
+      <p>O-negative red cells can go to almost anyone, but an O-negative patient can only receive O-negative. The matching engine uses the full ABO and Rh matrix, not just the label on the blood bag.</p>
+      <p class="small-note">This table is for orientation. A hospital cross-match is still the final check before any transfusion.</p>
+      <a class="text-link" href="{{ url_for('main.how_it_works') }}#compatibility">Read the matching notes {{ icon('arrow') }}</a>
+    </div>
+    <div class="compat-panel">
+      {% include "partials/compatibility_table.html" %}
+    </div>
+  </div>
+</section>
+
+<section class="donor-band">
+  <div class="shell donor-band__grid">
+    <div>
+      <p class="eyebrow eyebrow--light">For the person who can give</p>
+      <h2 class="display display--small">Blood isn’t stockpiled. It’s given, used, and needed again.</h2>
+    </div>
+    <div class="donor-band__body">
+      <p>Whole-blood donation takes about 45 minutes, including the form and the tea afterwards. You can give again after 90 days. We will not call you outside the city you chose, and you can pause the list whenever you need to.</p>
+      <div class="donor-band__actions">
+        <a class="btn btn--paper" href="{{ url_for('auth.register') }}">Put your name on the list {{ icon('arrow') }}</a>
+        <a class="text-link text-link--light" href="{{ url_for('main.find_donors') }}">See who is available</a>
+      </div>
+      <p class="donor-band__fine">Already registered? <a href="{{ url_for('auth.login') }}">Sign in to update your availability</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--closing">
+  <div class="shell closing-grid">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> If you need help now</p>
+      <h2 class="headline">Start with the hospital. Then start here.</h2>
+    </div>
+    <div class="closing-grid__body">
+      <p>Rakt Setu cannot replace a hospital blood bank. If a transfusion is already planned, tell the blood bank you are looking for donors. Then post the request here so we can ask the people nearest to you.</p>
+      <div class="closing-grid__actions">
+        <a class="btn btn--red" href="{{ url_for('requests.new') }}">Post a request</a>
+        <a class="btn btn--ghost" href="{{ url_for('main.contact') }}">Talk to the desk</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

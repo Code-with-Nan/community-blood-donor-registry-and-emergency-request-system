@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, field_error, error_summary %}
+{% block title %}Post a blood request — Rakt Setu{% endblock %}
+{% block body_class %}page-request-new{% endblock %}
+{% block content %}
+<section class="shell request-form-shell">
+  <header class="page-head page-head--compact">
+    <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> Emergency request</p>
+    <h1 class="display display--small">Tell us what the hospital needs.</h1>
+    <p class="page-head__lead">One request, one patient. A coordinator checks it with the hospital before any donor is contacted. Most requests are checked within the hour during desk hours.</p>
+  </header>
+
+  {{ error_summary(errors) }}
+
+  <div class="request-grid">
+    <form method="post" action="{{ url_for('requests.new') }}" class="form form--wide request-form" data-validate novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <fieldset class="fieldset">
+        <legend><span class="legend-number">01</span> The patient</legend>
+        <div class="field-grid">
+          <div class="field">
+            <label for="patient_name">Patient’s name</label>
+            <input type="text" id="patient_name" name="patient_name" value="{{ form.get('patient_name', '') }}" autocomplete="off" data-required="patient_name" data-min="2" aria-describedby="patient-name-hint">
+            <p class="field-hint" id="patient-name-hint">As it appears on the hospital file. Shortened on public pages.</p>
+            {{ field_error(errors, 'patient_name') }}
+          </div>
+          <div class="field">
+            <label for="patient_age">Age <span class="label-note">(optional)</span></label>
+            <input type="number" id="patient_age" name="patient_age" value="{{ form.get('patient_age', '') }}" min="0" max="120" inputmode="numeric">
+            {{ field_error(errors, 'patient_age') }}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend><span class="legend-number">02</span> What’s needed</legend>
+        <div class="field">
+          <span class="field-label" id="blood-group-label">Blood group</span>
+          <div class="segmented segmented--blood" role="group" aria-labelledby="blood-group-label">
+            {% for group in blood_groups %}
+              <label class="segment">
+                <input type="radio" name="blood_group" value="{{ group }}" {% if form.get('blood_group') == group %}checked{% endif %} data-required="blood_group">
+                <span>{{ group }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {{ field_error(errors, 'blood_group') }}
+        </div>
+
+        <div class="field-grid field-grid--narrow">
+          <div class="field">
+            <label for="units">Units needed</label>
+            <input type="number" id="units" name="units" value="{{ form.get('units', '1') }}" min="1" max="10" inputmode="numeric" data-required="units">
+            <p class="field-hint">One unit is roughly one 350 ml bag.</p>
+            {{ field_error(errors, 'units') }}
+          </div>
+          <div class="field field--span2">
+            <span class="field-label" id="urgency-label">How soon?</span>
+            <div class="urgency-choice" role="group" aria-labelledby="urgency-label">
+              {% for key, meta in urgencies.items() %}
+                <label class="urgency-option urgency-option--{{ key }}">
+                  <input type="radio" name="urgency" value="{{ key }}" {% if form.get('urgency') == key %}checked{% endif %} data-required="urgency">
+                  <span class="urgency-option__body">
+                    <strong>{{ meta.label }}</strong>
+                    <small>{{ meta.hint }}</small>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+            {{ field_error(errors, 'urgency') }}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend><span class="legend-number">03</span> Where to go</legend>
+        <div class="field-grid">
+          <div class="field">
+            <label for="city">City</label>
+            <select id="city" name="city" data-required="city" data-city-select>
+              <option value="">Choose the city</option>
+              {% for name in city_names %}
+                <option value="{{ name }}" {% if form.get('city') == name %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+            {{ field_error(errors, 'city') }}
+          </div>
+          <div class="field">
+            <label for="hospital_name">Hospital or blood bank</label>
+            <input type="text" id="hospital_name" name="hospital_name" value="{{ form.get('hospital_name', '') }}" list="hospital-options" data-required="hospital_name" data-min="3" data-hospital-input autocomplete="off" placeholder="Start typing, or add a new one" aria-describedby="hospital-hint">
+            <datalist id="hospital-options">
+              {% for city, names in hospital_map.items() %}
+                {% for name in names %}<option value="{{ name }}" data-city="{{ city }}"></option>{% endfor %}
+              {% endfor %}
+            </datalist>
+            <p class="field-hint" id="hospital-hint">Not listed? Type the full name. We’ll use the city centre for distance until the desk confirms it.</p>
+            {{ field_error(errors, 'hospital_name') }}
+          </div>
+          <div class="field">
+            <label for="needed_by">Needed by <span class="label-note">(optional)</span></label>
+            <input type="datetime-local" id="needed_by" name="needed_by" value="{{ form.get('needed_by', '') }}" data-future>
+            <p class="field-hint">Leave blank if the timing is still being decided.</p>
+            {{ field_error(errors, 'needed_by') }}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend><span class="legend-number">04</span> Who answers</legend>
+        <div class="field-grid">
+          <div class="field">
+            <label for="contact_phone">Contact number</label>
+            <input type="tel" id="contact_phone" name="contact_phone" value="{{ form.get('contact_phone', current_user.phone or '') }}" autocomplete="tel" inputmode="tel" data-required="phone" aria-describedby="contact-hint">
+            <p class="field-hint" id="contact-hint">Shared only with a donor who accepts. The desk may call it to verify.</p>
+            {{ field_error(errors, 'contact_phone') }}
+          </div>
+          <div class="field field--span2">
+            <label for="notes">Anything the donor should know <span class="label-note">(optional)</span></label>
+            <textarea id="notes" name="notes" rows="4" maxlength="1000" data-counter data-required="notes">{{ form.get('notes', '') }}</textarea>
+            <p class="field-hint field-hint--counter"><span data-counter-output>0</span>/1000 · Ward, blood bank counter, or a time that works.</p>
+            {{ field_error(errors, 'notes') }}
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-actions form-actions--split">
+        <div>
+          <button class="btn btn--red btn--large" type="submit">Submit for verification {{ icon('arrow') }}</button>
+          <p class="form-fineprint">Submitting does not guarantee a donor. It starts the search.</p>
+        </div>
+        <a class="text-link text-link--quiet" href="{{ url_for('requests.mine') }}">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="request-aside">
+      <div class="aside-sticky">
+        <p class="eyebrow">Before you post</p>
+        <ul class="check-list">
+          <li><span class="check-list__mark">{{ icon('check') }}</span><span>The hospital blood bank knows you are looking for donors.</span></li>
+          <li><span class="check-list__mark">{{ icon('check') }}</span><span>You have the correct blood group from the hospital request, not a memory.</span></li>
+          <li><span class="check-list__mark">{{ icon('check') }}</span><span>The phone number will be answered by someone who knows the patient.</span></li>
+          <li><span class="check-list__mark">{{ icon('check') }}</span><span>You understand that donors give freely; no payment is offered or accepted.</span></li>
+        </ul>
+
+        <div class="aside-note">
+          <span class="aside-note__mark">{{ icon('shield') }}</span>
+          <p><strong>What gets shared.</strong> Before a donor accepts, they see the patient’s name, blood group, hospital, city and approximate distance. Your phone number is revealed only after acceptance.</p>
+        </div>
+
+        <div class="aside-quiet">
+          <p><strong>In an emergency, call 112.</strong> If the hospital needs blood immediately, speak to its blood bank first. This registry asks volunteers; it cannot dispatch blood.</p>
+          <p>Unsure whether to post? Call the desk on <a href="mailto:hello@raktsetu.in">hello@raktsetu.in</a>.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script type="application/json" id="hospital-data">{{ hospital_map|json_safe }}</script>
+{% endblock %}

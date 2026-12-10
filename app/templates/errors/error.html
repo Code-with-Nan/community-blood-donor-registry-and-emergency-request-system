@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon %}
+{% block title %}{{ code }} — {{ title }} | Rakt Setu{% endblock %}
+{% block body_class %}page-error{% endblock %}
+{% block content %}
+<section class="error-shell">
+  <div class="shell error-grid">
+    <div class="error-code" aria-hidden="true">{{ code }}</div>
+    <div class="error-copy">
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span> {{ 'A wrong turn' if code == 404 else 'A technical fault' }}</p>
+      <h1 class="display display--small">{{ title }}</h1>
+      <p class="error-message">{{ message }}</p>
+      <p class="error-hint">{{ hint }}</p>
+      <div class="error-actions">
+        <a class="btn btn--dark" href="{{ url_for('main.home') }}">Back to the registry {{ icon('arrow') }}</a>
+        <a class="btn btn--ghost" href="{{ url_for('main.find_donors') }}">Find donors</a>
+      </div>
+      {% if code == 500 %}
+        <p class="error-fine">The error has been written to the application log. Mention the time if you write to <a href="mailto:hello@raktsetu.in">hello@raktsetu.in</a>.</p>
+      {% else %}
+        <p class="error-fine">If you followed a link from inside the registry, tell us where it was. We’ll fix it.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
