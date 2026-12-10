@@ -167,6 +167,12 @@ this request. The top `MATCH_LIMIT` donors (default 5) are stored and notified.
 mysql -u root -p < schema.sql
 ```
 
+On PowerShell, where `<` is not a redirection operator:
+
+```powershell
+Get-Content schema.sql -Raw | mysql -u root -p
+```
+
 `schema.sql` creates the `rakt_setu` database, eight tables, foreign keys and
 indexes. It is safe to run twice.
 
