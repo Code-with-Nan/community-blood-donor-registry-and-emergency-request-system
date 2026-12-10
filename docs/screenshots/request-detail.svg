@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="title desc">
+  <title id="title">Request timeline screenshot placeholder</title>
+  <desc id="desc">A navy header with a cream timeline card representing the request detail page.</desc>
+  <rect width="1200" height="750" fill="#F7F3EC"/>
+  <rect x="0" y="0" width="1200" height="290" fill="#0B1F3A"/>
+  <circle cx="76" cy="42" r="10" fill="#C1121F"/>
+  <text x="98" y="49" font-family="Georgia, serif" font-size="22" fill="#F7F3EC">Rakt Setu</text>
+  <text x="72" y="105" font-family="Arial, sans-serif" font-size="12" letter-spacing="3" fill="#C9C0B4">REQUEST #3 · BENGALURU</text>
+  <text x="72" y="166" font-family="Georgia, serif" font-size="54" fill="#F7F3EC">Lata Prasad</text>
+  <text x="72" y="200" font-family="Arial, sans-serif" font-size="16" fill="#C9C0B4">Victoria Hospital, Bengaluru</text>
+  <rect x="72" y="228" width="82" height="28" rx="14" fill="#C1121F"/>
+  <text x="113" y="247" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">URGENT</text>
+  <rect x="166" y="228" width="130" height="28" rx="14" fill="none" stroke="#C9C0B4"/>
+  <text x="231" y="247" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#F7F3EC">DONORS NOTIFIED</text>
+  <rect x="960" y="80" width="168" height="190" fill="#F7F3EC"/>
+  <text x="982" y="112" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#6E675F">NEEDS</text>
+  <text x="982" y="168" font-family="Georgia, serif" font-size="52" fill="#0B1F3A">A+</text>
+  <text x="982" y="206" font-family="Arial, sans-serif" font-size="14" fill="#6E675F">3 units</text>
+  <text x="982" y="246" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">Posted 07 Dec</text>
+  <rect x="72" y="334" width="720" height="360" fill="#FFFFFF" stroke="#D9D0C4"/>
+  <text x="104" y="372" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#C1121F">TRACKING</text>
+  <text x="104" y="410" font-family="Georgia, serif" font-size="30" fill="#0B1F3A">Where this request stands</text>
+  <line x1="128" y1="452" x2="128" y2="620" stroke="#D9D0C4" stroke-width="2"/>
+  <circle cx="128" cy="462" r="11" fill="#2E7D5B"/>
+  <text x="158" y="458" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#0B1F3A">Request submitted</text>
+  <text x="158" y="480" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">Waiting for the registry desk to check the details.</text>
+  <circle cx="128" cy="512" r="11" fill="#2E7D5B"/>
+  <text x="158" y="508" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#0B1F3A">Checked by the registry</text>
+  <text x="158" y="530" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">A human confirms the hospital and contact.</text>
+  <circle cx="128" cy="562" r="11" fill="#2E7D5B"/>
+  <text x="158" y="558" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#0B1F3A">Compatible donors notified</text>
+  <text x="158" y="580" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">In-app alert, email and SMS sent to nearby donors.</text>
+  <circle cx="128" cy="612" r="11" fill="#FFFFFF" stroke="#C1121F" stroke-width="3"/>
+  <text x="158" y="608" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#0B1F3A">A donor accepted</text>
+  <text x="158" y="630" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">Contact details are shared at this point.</text>
+  <rect x="824" y="334" width="304" height="180" fill="#FFFFFF" stroke="#D9D0C4"/>
+  <text x="852" y="370" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#C1121F">WHO HAS RESPONDED</text>
+  <text x="852" y="404" font-family="Georgia, serif" font-size="25" fill="#0B1F3A">1 accepted</text>
+  <text x="852" y="438" font-family="Arial, sans-serif" font-size="13" fill="#6E675F">Numbers appear only after acceptance.</text>
+  <rect x="852" y="462" width="120" height="32" rx="3" fill="#F7F3EC"/>
+  <text x="912" y="483" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#0B1F3A">View contact</text>
+  <text x="72" y="724" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#6E675F">SCREENSHOT PLACEHOLDER · 15-SECOND LIVE TIMELINE</text>
+</svg>

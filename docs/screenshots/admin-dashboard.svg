@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="title desc">
+  <title id="title">Registry desk screenshot placeholder</title>
+  <desc id="desc">A cream placeholder card with navy statistics for the Rakt Setu admin dashboard.</desc>
+  <rect width="1200" height="750" fill="#F7F3EC"/>
+  <rect x="0" y="0" width="1200" height="252" fill="#0B1F3A"/>
+  <circle cx="76" cy="42" r="10" fill="#C1121F"/>
+  <text x="98" y="49" font-family="Georgia, serif" font-size="22" fill="#F7F3EC">Rakt Setu</text>
+  <text x="72" y="103" font-family="Arial, sans-serif" font-size="12" letter-spacing="3" fill="#C9C0B4">REGISTRY DESK</text>
+  <text x="72" y="164" font-family="Georgia, serif" font-size="48" fill="#F7F3EC">Good evening, Ananya.</text>
+  <text x="72" y="196" font-family="Arial, sans-serif" font-size="15" fill="#C9C0B4">3 requests waiting on verification. 6 open in total.</text>
+  <text x="72" y="228" font-family="Arial, sans-serif" font-size="12" fill="#C9C0B4">Overview · Requests · Donors · People · Reports · Audit log</text>
+  <rect x="72" y="284" width="528" height="96" fill="#FFFFFF" stroke="#D9D0C4"/>
+  <text x="96" y="316" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#6E675F">OPEN REQUESTS</text>
+  <text x="96" y="356" font-family="Georgia, serif" font-size="32" fill="#0B1F3A">6</text>
+  <text x="148" y="354" font-family="Arial, sans-serif" font-size="13" fill="#6E675F">1 marked critical</text>
+  <rect x="612" y="284" width="516" height="96" fill="#FFFFFF" stroke="#D9D0C4"/>
+  <text x="636" y="316" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#6E675F">ACTIVE DONORS</text>
+  <text x="636" y="356" font-family="Georgia, serif" font-size="32" fill="#0B1F3A">32</text>
+  <text x="688" y="354" font-family="Arial, sans-serif" font-size="13" fill="#6E675F">of 38 verified</text>
+  <rect x="72" y="396" width="1056" height="234" fill="#FFFFFF" stroke="#D9D0C4"/>
+  <text x="96" y="432" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#C1121F">QUEUE</text>
+  <text x="96" y="470" font-family="Georgia, serif" font-size="28" fill="#0B1F3A">Requests waiting on verification</text>
+  <line x1="96" y1="490" x2="1104" y2="490" stroke="#D9D0C4"/>
+  <text x="96" y="522" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#0B1F3A">Meera Krishnan</text>
+  <text x="96" y="544" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">St. John's Medical College Hospital · Bengaluru</text>
+  <text x="524" y="526" font-family="Georgia, serif" font-size="22" fill="#0B1F3A">O−</text>
+  <text x="566" y="526" font-family="Arial, sans-serif" font-size="13" fill="#6E675F">2 units</text>
+  <rect x="660" y="508" width="76" height="26" rx="13" fill="#C1121F"/>
+  <text x="698" y="525" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">CRITICAL</text>
+  <rect x="952" y="504" width="68" height="30" rx="3" fill="#0B1F3A"/>
+  <text x="986" y="523" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Verify</text>
+  <line x1="96" y1="558" x2="1104" y2="558" stroke="#E8E1D6"/>
+  <text x="96" y="588" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#0B1F3A">Ravi Shankar</text>
+  <text x="96" y="610" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">Manipal Hospital, Old Airport Road · Bengaluru</text>
+  <text x="524" y="592" font-family="Georgia, serif" font-size="22" fill="#0B1F3A">B+</text>
+  <text x="566" y="592" font-family="Arial, sans-serif" font-size="13" fill="#6E675F">1 unit</text>
+  <rect x="660" y="574" width="76" height="26" rx="13" fill="#F7F3EC" stroke="#C9C0B4"/>
+  <text x="698" y="591" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#6E675F">URGENT</text>
+  <rect x="952" y="570" width="68" height="30" rx="3" fill="#0B1F3A"/>
+  <text x="986" y="589" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Verify</text>
+  <text x="72" y="690" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#6E675F">SCREENSHOT PLACEHOLDER · VERIFICATION QUEUE AND DEMAND</text>
+  <text x="72" y="718" font-family="Arial, sans-serif" font-size="12" fill="#6E675F">Supply counts verified, available and eligible donors only.</text>
+</svg>
